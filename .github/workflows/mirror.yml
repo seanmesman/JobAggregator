@@ -25,5 +25,4 @@ jobs:
       - name: Push to Epitech Repo
         run: |
           git remote add entreprise git@github.com:EpitechBachelorPromo2028/B-YEP-200-TLS-2-1-jobaggregator-2.git
-          git push entreprise --all
-          git push entreprise --tags
+          git push --mirror entreprise
