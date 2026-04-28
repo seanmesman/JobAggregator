@@ -1,0 +1,68 @@
+# .github/workflows/ci.yml
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend — lint + tests
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB:       testdb
+          POSTGRES_USER:     postgres
+          POSTGRES_PASSWORD: testpassword
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    env:
+      NODE_ENV:          test
+      PORT:              4000
+      FRONTEND_URL:      http://localhost:3000
+      POSTGRES_HOST:     localhost
+      POSTGRES_PORT:     5432
+      POSTGRES_DB:       testdb
+      POSTGRES_USER:     postgres
+      POSTGRES_PASSWORD: testpassword
+      JWT_SECRET:        ${{ secrets.JWT_SECRET }}
+      WELD_API_KEY:      ${{ secrets.WELD_API_KEY }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Installer les dépendances
+        working-directory: backend
+        run: npm ci
+
+      - name: Lint
+        working-directory: backend
+        run: npm run lint
+
+      - name: Appliquer les migrations
+        working-directory: backend
+        run: |
+          for f in src/migrations/*.sql; do
+            psql postgresql://postgres:testpassword@localhost:5432/testdb -f "$f"
+          done
+
+      - name: Tests
+        working-directory: backend
+        run: npm test
