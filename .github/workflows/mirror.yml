@@ -1,29 +1,20 @@
 name: Mirror Epitech Repo
 
-on:
+on: 
   push:
     branches:
-      - '**'
+      - main
 
 jobs:
   mirror:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repo
-        uses: actions/checkout@v3
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Setup SSH
-        run: |
-          mkdir -p ~/.ssh
-          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_rsa
-          chmod 600 ~/.ssh/id_rsa
-          ssh-keyscan github.com >> ~/.ssh/known_hosts
-
-      - name: Push to Epitech Repo
-        run: |
-          git remote add entreprise git@github.com:EpitechBachelorPromo2028/B-YEP-200-TLS-2-1-jobaggregator-2.git
-          git push --force --all entreprise
-          git push --force --tags entreprise
+      - uses: pixta-dev/repository-mirroring-action@v1
+        with:
+          target_repo_url:
+            git@github.com:EpitechBachelorPromo2028/B-YEP-200-TLS-2-1-jobaggregator-2.git
+            ssh_private_key:${{ secrets.SSH_PRIVATE_KEY }}
