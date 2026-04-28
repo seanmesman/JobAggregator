@@ -17,4 +17,5 @@ jobs:
         with:
           target_repo_url:
             git@github.com:EpitechBachelorPromo2028/B-YEP-200-TLS-2-1-jobaggregator-2.git
-            ssh_private_key:${{ secrets.SSH_PRIVATE_KEY }}
+          ssh_private_key:
+            ${{ secrets.SSH_PRIVATE_KEY }}
