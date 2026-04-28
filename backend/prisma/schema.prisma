@@ -6,6 +6,7 @@
 generator client {
   provider = "prisma-client-js"
   previewFeatures = ["postgresqlExtensions"]
+  engineType = "library"
 }
 
 datasource db {
@@ -24,6 +25,7 @@ model User {
   profile_embedding Unsupported("vector(384)")?
   created_at        DateTime     @default(now())
   saved_offers      SavedOffer[]
+  
 
   @@map("users")
 }

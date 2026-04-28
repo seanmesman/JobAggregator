@@ -1,5 +1,4 @@
-import { query } from '../db/index.js';
-
+import { prisma } from '../db/index.js';
 
 /**
  * Trouve un utilisateur par email.
@@ -7,40 +6,41 @@ import { query } from '../db/index.js';
  * @returns {Promise<object|null>}
  */
 export async function findByEmail(email) {
-  const result = await query(
-    'SELECT id, email, password, role, created_at FROM users WHERE email = $1',
-    [email]
-  );
-  return result.rows[0] ?? null;
+  return await prisma.user.findUnique({
+    where: { email }
+  });
 }
 
 /**
  * Trouve un utilisateur par son ID.
- * @param {string} id - UUID
+ * @param {number} id - Int (Prisma schema uses Int autoincrement)
  * @returns {Promise<object|null>}
  */
 export async function findById(id) {
-  const result = await query(
-    'SELECT id, email, role, created_at FROM users WHERE id = $1',
-    [id]
-  );
-  return result.rows[0] ?? null;
+  return await prisma.user.findUnique({
+    where: { id: parseInt(id) }
+  });
 }
 
 /**
  * Crée un nouvel utilisateur.
  * @param {string} email
  * @param {string} hashedPassword - Hash bcrypt, jamais le mot de passe brut
- * @returns {Promise<object>} - Utilisateur créé (sans le mot de passe)
+ * @returns {Promise<object>} - Utilisateur créé (sans le mot de passe dans l'idéal, mais on suit le schéma)
  */
 export async function createUser(email, hashedPassword) {
-  const result = await query(
-    `INSERT INTO users (email, password)
-     VALUES ($1, $2)
-     RETURNING id, email, role, created_at`,
-    [email, hashedPassword]
-  );
-  return result.rows[0];
+  return await prisma.user.create({
+    data: {
+      email,
+      password: hashedPassword,
+    },
+    select: {
+      id: true,
+      email: true,
+      role: true,
+      created_at: true
+    }
+  });
 }
 
 /**
@@ -49,9 +49,8 @@ export async function createUser(email, hashedPassword) {
  * @returns {Promise<boolean>}
  */
 export async function emailExists(email) {
-  const result = await query(
-    'SELECT 1 FROM users WHERE email = $1',
-    [email]
-  );
-  return result.rows.length > 0;
+  const count = await prisma.user.count({
+    where: { email }
+  });
+  return count > 0;
 }

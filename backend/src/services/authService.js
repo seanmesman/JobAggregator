@@ -3,7 +3,6 @@ import jwt from 'jsonwebtoken';
 import * as userRepo from '../repositories/userRepository.js';
 
 const BCRYPT_WORK_FACTOR = 12; // ~300ms sur CPU standard → brute force non rentable
-const JWT_EXPIRES_IN = '7d';
 
 /**
  * Inscrit un nouvel utilisateur.
@@ -76,6 +75,6 @@ function generateToken(user) {
   return jwt.sign(
     { id: user.id, email: user.email, role: user.role },
     process.env.JWT_SECRET,
-    { expiresIn: JWT_EXPIRES_IN }
+    { expiresIn: process.env.JWT_EXPIRES_IN }
   );
 }
