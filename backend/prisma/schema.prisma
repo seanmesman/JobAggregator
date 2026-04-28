@@ -1,0 +1,63 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+  engineType = "library"
+}
+
+datasource db {
+  provider = "postgresql"
+  extensions = [vector]
+}
+
+model User {
+  id                Int          @id @default(autoincrement())
+  email             String       @unique @db.VarChar(255)
+  password          String       @db.VarChar(255)
+  name              String?      @db.VarChar(255)
+  skills            String[]
+  bio               String?      @db.Text
+  role              String       @default("user") @db.VarChar(50)
+  profile_embedding Unsupported("vector(384)")?
+  created_at        DateTime     @default(now())
+  saved_offers      SavedOffer[]
+  
+
+  @@map("users")
+}
+
+model Offer {
+  id               Int          @id @default(autoincrement())
+  external_id      String       @unique @db.VarChar(255)
+  title            String       @db.VarChar(255)
+  company          String?      @db.VarChar(255)
+  location         String?      @db.VarChar(255)
+  contract_type    String?      @db.VarChar(50)
+  description      String?      @db.Text
+  salary_min       Int?
+  salary_max       Int?
+  published_at     DateTime?
+  source           String?      @db.VarChar(50)
+  offer_embedding  Unsupported("vector(384)")?
+  is_active        Boolean      @default(true)
+  created_at       DateTime     @default(now())
+  saved_offers     SavedOffer[]
+
+  @@map("offers")
+}
+
+model SavedOffer {
+  user_id   Int
+  offer_id  Int
+  saved_at  DateTime @default(now())
+  user      User     @relation(fields: [user_id], references: [id])
+  offer     Offer    @relation(fields: [offer_id], references: [id])
+
+  @@id([user_id, offer_id])
+  @@map("saved_offers")
+}
+
