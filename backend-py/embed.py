@@ -10,13 +10,16 @@ model = SentenceTransformer("all-MiniLM-L6-v2")
 class EmbedRequest(BaseModel):
     text: str
 
+
 class EmbedResponse(BaseModel):
     embedding: list[float]
     dimension: int
 
+
 class SimilarityRequest(BaseModel):
     text_a: str
     text_b: str
+
 
 class SimilarityResponse(BaseModel):
     score: float
@@ -41,4 +44,4 @@ def similarity(req: SimilarityRequest):
     vec_b = model.encode(req.text_b.strip()).reshape(1, -1)
     score = float(cosine_similarity(vec_a, vec_b)[0][0])
 
-    return {"score": round(score, 4), "are_similar": score >= 0.85} 
+    return {"score": round(score, 4), "are_similar": score >= 0.85}
