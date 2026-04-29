@@ -1,13 +1,14 @@
 services:
   backend:
     container_name: backend
-    build: ./backend
     env_file:
       - .env
+    build: ./backend
     ports:
       - "3000:3000"
     depends_on:
-      - postgres
+      postgres:
+        condition: service_healthy
     volumes:
       - ./backend:/app
       - /app/node_modules
@@ -31,10 +32,23 @@ services:
       - .env
     ports:
       - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
-  
+  backend-py:
+    container_name: backend-py
+    env_file:
+      - .env
+    build: ./backend-py
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend-py:/app
 
 volumes:
   postgres_data:
