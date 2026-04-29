@@ -19,15 +19,36 @@ model User {
   email             String       @unique @db.VarChar(255)
   password          String       @db.VarChar(255)
   name              String?      @db.VarChar(255)
-  skills            String[]
   bio               String?      @db.Text
   role              String       @default("user") @db.VarChar(50)
   profile_embedding Unsupported("vector(384)")?
+  photo             String?      @db.VarChar(512)
   created_at        DateTime     @default(now())
+
+  skills            UserSkill[]
   saved_offers      SavedOffer[]
-  
 
   @@map("users")
+}
+
+model Skill {
+  id   Int    @id @default(autoincrement())
+  name String @unique @db.VarChar(255)
+
+  users UserSkill[]
+
+  @@map("skills")
+}
+
+model UserSkill {
+  user_id  Int
+  skill_id Int
+
+  user  User  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  skill Skill @relation(fields: [skill_id], references: [id], onDelete: Cascade)
+
+  @@id([user_id, skill_id])
+  @@map("user_skills")
 }
 
 model Offer {
@@ -45,6 +66,7 @@ model Offer {
   offer_embedding  Unsupported("vector(384)")?
   is_active        Boolean      @default(true)
   created_at       DateTime     @default(now())
+
   saved_offers     SavedOffer[]
 
   @@map("offers")
@@ -54,8 +76,9 @@ model SavedOffer {
   user_id   Int
   offer_id  Int
   saved_at  DateTime @default(now())
-  user      User     @relation(fields: [user_id], references: [id])
-  offer     Offer    @relation(fields: [offer_id], references: [id])
+
+  user  User  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  offer Offer @relation(fields: [offer_id], references: [id], onDelete: Cascade)
 
   @@id([user_id, offer_id])
   @@map("saved_offers")
