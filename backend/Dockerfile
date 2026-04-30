@@ -8,4 +8,4 @@ COPY prisma.config.ts ./
 RUN npx prisma generate
 COPY . .
 EXPOSE 3000
-CMD ["node", "src/server.js"]
+CMD ["npm", "start"]
