@@ -1,6 +1,4 @@
 fastapi 
 uvicorn 
 pydantic 
-sentence-transformers 
-scikit-learn
-ruff
+sentence-transformers
