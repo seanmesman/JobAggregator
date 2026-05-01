@@ -20,6 +20,9 @@ services:
       - "5173:5173"
     stdin_open: true
     tty: true
+    depends_on:
+      backend:
+        condition: service_healthy
     volumes:
       - ./frontend:/app
       - /app/node_modules

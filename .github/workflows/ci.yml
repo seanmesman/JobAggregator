@@ -15,14 +15,15 @@ jobs:
           node-version: 20
           cache: 'npm'
           cache-dependency-path: frontend/package-lock.json
-      - name: Frontend Lint
+      - name: Frontend Lint & Build
         working-directory: frontend
         run: |
           npm ci
           npm run lint
+          npm run build
 
   lint-backend-node:
-    name: Linting Backend Node
+    name: Linting & Testing Backend Node
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -31,11 +32,12 @@ jobs:
           node-version: 20
           cache: 'npm'
           cache-dependency-path: backend/package-lock.json
-      - name: Backend Node Lint
+      - name: Backend Node Lint & Test
         working-directory: backend
         run: |
           npm ci
           npm run lint
+          npm test
 
   lint-backend-python:
     name: Linting Backend Python
@@ -53,10 +55,38 @@ jobs:
           pip install ruff
           ruff check .
 
-  docker-build:
-    name: Docker Build Validation
+  docker-test:
+    name: Docker Integration Test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Build Docker
-        run: docker compose build
+
+      - name: Create dummy .env
+        run: |
+          cp .env.exemple .env
+
+      - name: Build and Start Containers
+        run: docker compose up -d --build
+
+      - name: Wait for Healthchecks
+        run: |
+          echo "Attente du démarrage de tous les conteneurs"
+          
+          TOTAL=$(docker compose ps --format "{{.Service}}" | wc -l)
+          
+          for i in {1..20}; do
+            HEALTHY_COUNT=$(docker compose ps --filter "health=healthy" --format "{{.Service}}" | wc -l)
+            docker compose ps --format "table {{.Service}}\t{{.Status}}\t{{.Health}}"
+            
+            if [ "$HEALTHY_COUNT" -eq "$TOTAL" ]; then
+              echo "Succès : Les $TOTAL conteneurs sont healthy !"
+              exit 0
+            fi
+            
+            echo "Tentative $i/20 - Healthy: $HEALTHY_COUNT/$TOTAL. Nouvelle attente..."
+            sleep 5
+          done
+          
+          echo "ERREUR: Certains conteneurs ne sont pas devenus healthy à temps."
+          docker compose ps
+          exit 1
