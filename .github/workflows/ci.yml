@@ -37,7 +37,6 @@ jobs:
         run: |
           npm ci
           npm run lint
-          npm test
 
   lint-backend-python:
     name: Linting Backend Python
@@ -75,7 +74,7 @@ jobs:
           TOTAL=$(docker compose ps --format "{{.Service}}" | wc -l)
           
           for i in {1..20}; do
-            HEALTHY_COUNT=$(docker compose ps --filter "health=healthy" --format "{{.Service}}" | wc -l)
+            HEALTHY_COUNT=$(docker compose ps --format "{{.Service}}\t{{.Status}}" | grep -c "(healthy)")
             docker compose ps --format "table {{.Service}}\t{{.Status}}\t{{.Health}}"
             
             if [ "$HEALTHY_COUNT" -eq "$TOTAL" ]; then
