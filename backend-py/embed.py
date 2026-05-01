@@ -26,6 +26,11 @@ class SimilarityResponse(BaseModel):
     are_similar: bool
 
 
+@app.get("/health")
+def health():
+    return {"status": "ok"}
+
+
 @app.post("/embed", response_model=EmbedResponse)
 def embed(req: EmbedRequest):
     if not req.text.strip():

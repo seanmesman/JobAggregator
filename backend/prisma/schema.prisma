@@ -22,7 +22,6 @@ model User {
   bio               String?      @db.Text
   role              String       @default("user") @db.VarChar(50)
   profile_embedding Unsupported("vector(384)")?
-  photo             String?      @db.VarChar(512)
   created_at        DateTime     @default(now())
 
   skills            UserSkill[]
