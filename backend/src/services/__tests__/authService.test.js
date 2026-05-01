@@ -13,10 +13,11 @@ const { register, login, getMe } = await import('../authService.js');
 
 // ─── register ───────────────────────────────────────────────────────────────
 describe('register()', () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
 
   test(`cree un utilisateur et retourne un token si l'email n'existe pas`, async () => {
-    process.env.JWT_SECRET = 'test-secret';
     mockRepo.emailExists.mockResolvedValue(false);
     mockRepo.createUser.mockResolvedValue({
       id: 'uuid-1', email: 'test@example.com', role: 'user', created_at: new Date(),
@@ -41,14 +42,15 @@ describe('register()', () => {
     expect(mockRepo.createUser).not.toHaveBeenCalled();
   });
 });
-
 // ─── login ──────────────────────────────────────────────────────────────────
 describe('login()', () => {
-  beforeEach(() => jest.clearAllMocks());
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
 
   test('retourne user + token si les identifiants sont corrects', async () => {
-    process.env.JWT_SECRET = 'test-secret';
     const bcrypt = await import('bcrypt');
+
     const hash = await bcrypt.hash('correctpassword', 10);
 
     mockRepo.findByEmail.mockResolvedValue({
