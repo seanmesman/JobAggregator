@@ -1,0 +1,94 @@
+# JobAggregator — Frontend
+
+React + Vite + TypeScript frontend for the JobAggregator platform.
+
+## Stack
+- React 18 + TypeScript
+- React Router v6
+- Axios
+- DM Sans (Google Fonts)
+
+## Install
+
+```bash
+npm install react-router-dom axios
+```
+
+## Environment
+
+Copy `.env.example` to `.env`:
+
+```bash
+cp .env.example .env
+```
+
+| Variable | Description |
+|---|---|
+| `VITE_API_URL` | Node.js backend (default: `http://localhost:3000`) |
+| `VITE_PYTHON_URL` | Python scoring microservice (default: `http://localhost:8000`) |
+
+## Run
+
+```bash
+npm run dev
+```
+
+## File structure
+
+```
+src/
+  types/index.ts          — TypeScript interfaces (Job, User, UserProfile...)
+  services/
+    api.ts                — All API calls (auth, jobs, admin, scoring)
+    scoring.ts            — Compatibility scoring logic (calls Python backend)
+  context/
+    AuthContext.tsx       — Global auth state (JWT, user, profile)
+  components/
+    Layout.tsx            — Bottom nav wrapper
+    JobCard.tsx           — Job card with score badge + bookmark
+    ScoreBadge.tsx        — Colored % badge (green/orange/red)
+    BookmarkButton.tsx    — Instagram-style save button
+    ProtectedRoute.tsx    — Auth guard (also admin guard)
+  pages/
+    LoginPage.tsx
+    RegisterPage.tsx
+    DashboardPage.tsx     — Main feed with AI scoring + filters
+    JobDetailPage.tsx     — Full offer detail
+    SavedPage.tsx         — Bookmarked jobs
+    ProfilePage.tsx       — Skills, languages, preferences, salary
+    AdminPage.tsx         — /admin (role-gated)
+```
+
+## How scoring works
+
+1. User saves their skills in the Profile page
+2. On the Dashboard, for each job fetched from the API, the frontend:
+   - Builds a text blob from the user's profile
+   - Builds a text blob from the job (title + description + required skills)
+   - Calls `POST /similarity` on the Python microservice
+   - Gets back a cosine similarity score (0–1), scaled to 0–100%
+3. Jobs are sorted by score descending
+4. If Python service is down → keyword-based fallback score is used
+
+## Backend expected endpoints
+
+### Node.js (Express)
+- `POST /api/auth/login`
+- `POST /api/auth/register`
+- `GET /api/auth/me`
+- `GET /api/users/profile`
+- `PUT /api/users/profile`
+- `GET /api/jobs?page=1&limit=20`
+- `GET /api/jobs/:id`
+- `GET /api/jobs/saved`
+- `POST /api/jobs/:id/save`
+- `DELETE /api/jobs/:id/save`
+- `GET /api/admin/users`
+- `PUT /api/admin/users/:id`
+- `DELETE /api/admin/users/:id`
+- `GET /api/admin/jobs`
+- `DELETE /api/admin/jobs/:id`
+
+### Python (FastAPI)
+- `GET /health`
+- `POST /similarity` — `{ text_a, text_b }` → `{ score, are_similar }`
