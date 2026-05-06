@@ -54,3 +54,84 @@ export async function emailExists(email) {
   });
   return count > 0;
 }
+
+/**
+ * Met à jour les informations de base d'un utilisateur et ses compétences.
+ * @param {number} userId
+ * @param {object} data - { name, bio, skillNames }
+ * @returns {Promise<object>}
+ */
+export async function updateProfile(userId, { name, bio, skills }) {
+  return await prisma.$transaction(async (tx) => {
+    // 1. Mise à jour du nom et de la bio
+    const user = await tx.user.update({
+      where: { id: userId },
+      data: { name, bio },
+    });
+
+    // 2. Si des compétences sont fournies, on synchronise
+    if (skills) {
+      // On récupère les IDs des skills (création si inexistants)
+      const skillIds = await Promise.all(
+        skills.map(async (name) => {
+          const s = await tx.skill.upsert({
+            where: { name },
+            update: {},
+            create: { name },
+          });
+          return s.id;
+        })
+      );
+
+      // Suppression des anciennes liaisons
+      await tx.userSkill.deleteMany({
+        where: { user_id: userId },
+      });
+
+      // Création des nouvelles liaisons
+      if (skillIds.length > 0) {
+        await tx.userSkill.createMany({
+          data: skillIds.map((sid) => ({
+            user_id: userId,
+            skill_id: sid,
+          })),
+        });
+      }
+    }
+
+    return user;
+  });
+}
+
+/**
+ * Met à jour l'embedding vectoriel du profil.
+ * Prisma ne supporte pas nativement le type 'vector', on passe par du SQL brut.
+ * @param {number} userId
+ * @param {number[]} vector - Tableau de 384 nombres
+ */
+export async function updateProfileEmbedding(userId, vector) {
+  const vectorSql = `[${vector.join(',')}]`;
+  return await prisma.$executeRawUnsafe(
+    `UPDATE users SET profile_embedding = $1::vector WHERE id = $2`,
+    vectorSql,
+    userId
+  );
+}
+
+/**
+ * Récupère un utilisateur avec ses compétences liées.
+ * @param {number} id
+ * @returns {Promise<object|null>}
+ */
+export async function findByIdWithSkills(id) {
+  return await prisma.user.findUnique({
+    where: { id: parseInt(id) },
+    include: {
+      skills: {
+        include: {
+          skill: true,
+        },
+      },
+    },
+  });
+}
