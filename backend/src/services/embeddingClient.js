@@ -1,14 +1,6 @@
 // backend/src/services/embeddingClient.js
-import axios from 'axios';
 
 const BASE_URL = process.env.EMBEDDING_URL;
-const TIMEOUT  = Number(process.env.EMBEDDING_TIMEOUT_MS);
-
-const http = axios.create({
-  baseURL: BASE_URL,
-  timeout: TIMEOUT,
-  headers: { 'Content-Type': 'application/json' },
-});
 
 /**
  * Calcule l'embedding sémantique d'un texte via le microservice Python.
@@ -22,8 +14,18 @@ export async function embed(text) {
     throw new Error('embed(): le texte doit être une chaîne non vide');
   }
 
-  const response = await http.post('/embed', { text });
-  const { embedding } = response.data ?? {};
+  const response = await fetch(`${BASE_URL}/embed`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Échec /embed (status=${response.status})`);
+  }
+
+  const data = await response.json();
+  const { embedding } = data ?? {};
 
   if (!Array.isArray(embedding) || embedding.length !== 384) {
     throw new Error(`Réponse /embed invalide (length=${embedding?.length})`);
