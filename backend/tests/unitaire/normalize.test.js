@@ -1,4 +1,3 @@
-// backend/tests/services/normalize.test.js
 import { describe, test, expect } from '@jest/globals';
 import { normalizeOffer, buildEmbeddingText } from '../../src/services/normalize.js';
 

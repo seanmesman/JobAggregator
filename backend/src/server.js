@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import app from './app.js';
 import pool, { prisma } from './db/index.js';
+import { initScheduler } from './scheduler.js';
 
 const PORT = process.env.PORT;
 
@@ -19,6 +20,9 @@ async function start() {
     console.error('[DB] Impossible de se connecter à PostgreSQL :', err.message);
     process.exit(1);
   }
+
+  // Initialisation du scheduler
+  initScheduler();
 
   app.listen(PORT, () => {
     console.log(`[SERVER] API démarrée sur http://localhost:${PORT}`);

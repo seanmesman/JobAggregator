@@ -1,18 +1,7 @@
-import axios from 'axios';
-
 const BASE_URL = process.env.WELD_API_URL  ?? 'https://epi-api.welovedevs.com';
 const API_KEY  = process.env.WELD_API_KEY;
 const PAGE_SIZE = Number(process.env.WELD_PAGE_SIZE ?? 50);
-const RATE_LIMIT_MS = 1100; // 1 req/sec exigée par WeLoveDevs, +100 ms de marge
-
-const http = axios.create({
-  baseURL: BASE_URL,
-  timeout: 30_000,
-  headers: {
-    Authorization: `Bearer ${API_KEY}`,
-    'Content-Type': 'application/json',
-  },
-});
+const RATE_LIMIT_MS = 2000; // Augmenté à 2s pour éviter les 429 (Too Many Requests)
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -36,18 +25,30 @@ export async function* fetchAllOffers({ q, maxPages = Infinity } = {}) {
   let total = null;
 
   while (page < maxPages) {
-    const params = { size: PAGE_SIZE, page };
-    if (q) params.q = q;
+    const url = new URL('/v1', BASE_URL);
+    url.searchParams.append('size', PAGE_SIZE);
+    url.searchParams.append('page', page);
+    if (q) url.searchParams.append('q', q);
 
     let response;
     try {
-      response = await http.get('/v1', { params });
+      response = await fetch(url.toString(), {
+        method: 'GET',
+        headers: {
+          'X-API-Key': API_KEY,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`Status ${response.status}`);
+      }
     } catch (err) {
-      const status = err.response?.status;
-      throw new Error(`Échec WeLoveDevs page ${page} (status=${status}): ${err.message}`);
+      throw new Error(`Échec WeLoveDevs page ${page}: ${err.message}`);
     }
 
-    const { totalCount, values } = response.data ?? {};
+    const data = await response.json();
+    const { totalCount, values } = data ?? {};
 
     if (!Array.isArray(values) || values.length === 0) {
       break;
@@ -69,8 +70,7 @@ export async function* fetchAllOffers({ q, maxPages = Infinity } = {}) {
 
     page += 1;
 
-    // Rate limit : on attend AVANT la prochaine requête,
-    // pas après la dernière (économise une seconde sur la dernière itération).
+    // Rate limit : on attend AVANT la prochaine requête
     await delay(RATE_LIMIT_MS);
   }
 }

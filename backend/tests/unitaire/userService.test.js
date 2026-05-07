@@ -12,11 +12,11 @@ const mockEmbeddingClient = {
 };
 
 // Mock ESM obligatoire avant l'import du service
-jest.unstable_mockModule('../../repositories/userRepository.js', () => mockUserRepo);
-jest.unstable_mockModule('../embeddingClient.js', () => mockEmbeddingClient);
+jest.unstable_mockModule('../../src/repositories/userRepository.js', () => mockUserRepo);
+jest.unstable_mockModule('../../src/services/embeddingClient.js', () => mockEmbeddingClient);
 
 // Import dynamique du service après les mocks
-const { updateFullProfile, getProfile } = await import('../userService.js');
+const { updateFullProfile, getProfile } = await import('../../src/services/userService.js');
 
 describe('UserService', () => {
   const mockUserId = 1;

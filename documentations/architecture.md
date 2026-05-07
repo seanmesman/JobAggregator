@@ -276,8 +276,8 @@ Backend Express (Node)                  Service Embedding (Python FastAPI)
 ```
 
 Le backend appelle ce service dans deux situations :
-- Sauvegarde du profil utilisateur → `backend/src/services/userService.js` → `updateProfileEmbedding`
-- Ingestion d'une nouvelle offre par le cron → `cron/src/ingest.js` → `embedAndStoreOffer`
+- Sauvegarde du profil utilisateur → `backend/src/services/userService.js` → `updateFullProfile`
+- Ingestion d'une nouvelle offre par le scheduler → `backend/src/services/ingestionService.js`
 
 ### Code du service
 
@@ -304,35 +304,32 @@ Le nom du modèle est configuré via `MODEL_NAME` dans le `Dockerfile` du servic
 
 ---
 
-## 6. Service cron
+## 6. Scheduler (Ingestion automatique)
 
-**Stack :** Node.js + node-cron
+**Stack :** Node.js + node-cron (intégré au backend)
 
 ### Rôle
 
-Ingérer automatiquement les offres depuis l'API WeLoveDevs selon un planning configurable. Aucun port exposé — le service ne répond à aucune requête HTTP.
+Ingérer automatiquement les offres depuis l'API WeLoveDevs selon un planning configurable. 
 
 ### Ce qu'il fait à chaque exécution
 
 ```
-1. Appelle l'API WeLoveDevs pour récupérer les offres récentes
-2. Pour chaque offre absente en base (contrôle via external_id) :
-   a. POST http://embedding:8001/embed  →  titre + description
-   b. Récupère le vecteur retourné
-   c. INSERT dans offers avec offer_embedding
-3. Marque is_active = FALSE pour les offres absentes du dernier fetch
+1. Appelle l'API WeLoveDevs pour récupérer les offres récentes (via WeLoveDevsClient)
+2. Pour chaque offre :
+   a. Normalisation (via normalize.js)
+   b. Si nouvelle offre : POST http://embedding-py:8000/embed → titre + description
+   c. Upsert dans la base de données (via offerRepository)
 ```
 
 ### Organisation
 
 ```
-cron/
-├── Dockerfile
-├── package.json
-└── src/
-    ├── index.js          # Point d'entrée — déclare le planning via node-cron
-    ├── ingest.js         # Logique : fetch WeLoveDevs → embed → insert
-    └── wldClient.js      # Client HTTP vers l'API WeLoveDevs
+backend/src/
+├── scheduler.js      # Initialisation du planning via node-cron
+├── services/
+│   ├── ingestionService.js  # Orchestration du flux d'ingestion
+│   └── WeLoveDevsClient.js  # Client Fetch vers l'API WeLoveDevs
 ```
 
 La fréquence est déclarée via `CRON_SCHEDULE` dans les variables d'environnement (ex : `0 * * * *` pour toutes les heures).
