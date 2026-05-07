@@ -4,6 +4,8 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 
 import authRoutes from './routes/auth.routes.js';
+import userRoutes from './routes/user.routes.js';
+import adminRoutes from './routes/admin.routes.js';
 
 const app = express();
 
@@ -22,6 +24,8 @@ app.use(cookieParser());
 
 // ─── Routes ─────────────────────────────────────────────────────────────────
 app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/admin', adminRoutes);
 
 // ─── Health check ───────────────────────────────────────────────────────────
 app.get('/health', (_req, res) => {
@@ -34,7 +38,6 @@ app.use((_req, res) => {
 });
 
 // ─── Gestionnaire d'erreurs global ──────────────────────────────────────────
-// eslint-disable-next-line no-unused-vars
 app.use((err, _req, res, _next) => {
   console.error('[APP] Erreur non gérée :', err);
   res.status(500).json({ error: 'Erreur interne du serveur' });
