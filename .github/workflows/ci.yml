@@ -92,3 +92,15 @@ jobs:
           echo "ERREUR: Certains conteneurs ne sont pas devenus healthy à temps."
           docker compose ps
           exit 1
+
+      - name: Debug Docker Logs on Failure
+        if: failure()
+        run: |
+          echo "--- LOGS BACKEND ---"
+          docker compose logs backend
+          echo "--- LOGS BACKEND-PY ---"
+          docker compose logs backend-py
+          echo "--- LOGS POSTGRES ---"
+          docker compose logs postgres
+
+        
