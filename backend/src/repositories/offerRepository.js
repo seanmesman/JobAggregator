@@ -35,6 +35,85 @@ export async function getKnownExternalIds(source) {
   return new Set(rows.map((r) => r.external_id));
 }
 
+export async function getOffersByScore(profileEmbedding, offset, limit = 50) {
+  const vectorStr = `[${profileEmbedding.join(',')}]`;
+
+  return prisma.$queryRaw`
+    SELECT
+      id,
+      title,
+      company,
+      location,
+      contract_type,
+      salary_max,
+      published_at,
+      source_url,
+      (1 - (offer_embedding <=> ${vectorStr}::vector)) AS score
+    FROM offers
+    WHERE is_active = true
+      AND offer_embedding IS NOT NULL
+    ORDER BY score DESC
+    LIMIT ${limit} OFFSET ${offset};
+  `;
+}
+
+export async function getOffersByDate(offset, limit = 50) {
+  return prisma.$queryRaw`
+    SELECT
+      id,
+      title,
+      company,
+      location,
+      contract_type,
+      salary_max,
+      published_at,
+      source_url
+    FROM offers
+    WHERE is_active = true
+    ORDER BY published_at DESC
+    LIMIT ${limit} OFFSET ${offset};
+  `;
+}
+
+export async function countActiveOffers() {
+  const result = await prisma.$queryRaw`
+    SELECT COUNT(*) AS total FROM offers WHERE is_active = true;
+  `;
+  return Number(result[0].total);
+}
+
+export async function findOfferByIdWithScore(offerId, profileEmbedding) {
+  const vectorStr = `[${profileEmbedding.join(',')}]`;
+
+  const result = await prisma.$queryRaw`
+    SELECT
+      id,
+      title,
+      company,
+      location,
+      contract_type,
+      salary_min,
+      salary_max,
+      description,
+      published_at,
+      last_seen_at,
+      source_url,
+      source,
+      (1 - (offer_embedding <=> ${vectorStr}::vector)) AS score
+    FROM offers
+    WHERE id = ${offerId}
+      AND is_active = true;
+  `;
+
+  return result[0] ?? null;
+}
+
+export async function findOfferById(offerId) {
+  return prisma.offer.findFirst({
+    where: { id: offerId, is_active: true },
+  });
+}
+
 export async function findOffers({
   contractType, location, salaryMin, salaryMax,
   source, isActive = true, search,
