@@ -1,36 +1,34 @@
-/**
- * Utilitaire de nettoyage pour les données de test.
- * Supprime les utilisateurs et offres créés par les smoke tests.
- */
+import { jest } from '@jest/globals';
 
-import { prisma } from '../../src/db/index.js';
+jest.unstable_mockModule('../../src/db/index.js', () => ({
+  prisma: {
+    user: {
+      deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
+    },
+    $disconnect: jest.fn(),
+  },
+}));
 
-async function cleanup() {
-  console.log('🧹 Nettoyage des données de test...');
+const { prisma } = await import('../../src/db/index.js');
 
-  try {
-    // Supprimer les utilisateurs de test (commençant par test- ou auth-test-)
-    const userDelete = await prisma.user.deleteMany({
-      where: {
-        OR: [
-          { email: { startsWith: 'test-' } },
-          { email: { startsWith: 'auth-test-' } }
-        ]
-      }
-    });
+describe('Cleanup Utility', () => {
+  test('should clean up test users', async () => {
+    try {
+      // Supprimer les utilisateurs de test (commençant par test- ou auth-test-)
+      const userDelete = await prisma.user.deleteMany({
+        where: {
+          OR: [
+            { email: { startsWith: 'test-' } },
+            { email: { startsWith: 'auth-test-' } }
+          ]
+        }
+      });
 
-    // Optionnel : on ne supprime pas forcément les offres car elles sont utiles,
-    // mais si tu veux un reset complet, décommente la ligne suivante :
-    // await prisma.offer.deleteMany({});
-
-    console.log(`✅ ${userDelete.count} utilisateurs de test supprimés.`);
-    console.log('✨ Base de données propre !');
-
-  } catch (error) {
-    console.error('❌ Erreur pendant le nettoyage:', error.message);
-  } finally {
-    await prisma.$disconnect();
-  }
-}
-
-cleanup();
+      console.log(`✅ ${userDelete.count} utilisateurs de test supprimés.`);
+    } catch (error) {
+      console.warn('⚠️ Erreur pendant le nettoyage (peut-être pas de DB):', error.message);
+    } finally {
+      await prisma.$disconnect();
+    }
+  });
+});

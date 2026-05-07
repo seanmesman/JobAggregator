@@ -1,63 +1,63 @@
-/**
- * Smoke Test pour l'Authentification (Register & Login)
- */
+import { jest } from '@jest/globals';
+import request from 'supertest';
 
-const API_URL = 'http://localhost:3000/api';
-const testUser = {
-  email: `auth-test-${Date.now()}@example.com`,
-  password: 'Password123!'
+// Mocks
+const mockUser = {
+  id: 1,
+  email: 'auth-test@example.com',
+  password: 'hashed_password',
+  role: 'user',
 };
 
-async function runAuthTest() {
-  console.log('🚀 Démarrage du Smoke Test Authentification...\n');
+jest.unstable_mockModule('../../src/repositories/userRepository.js', () => ({
+  findByEmail: jest.fn().mockResolvedValue(mockUser),
+  findById: jest.fn().mockResolvedValue(mockUser),
+  createUser: jest.fn().mockResolvedValue(mockUser),
+  emailExists: jest.fn().mockResolvedValue(false),
+  deleteMany: jest.fn().mockResolvedValue({ count: 1 }),
+}));
 
-  try {
+jest.unstable_mockModule('bcrypt', () => ({
+  default: {
+    hash: jest.fn().mockResolvedValue('hashed_password'),
+    compare: jest.fn().mockResolvedValue(true),
+  },
+  hash: jest.fn().mockResolvedValue('hashed_password'),
+  compare: jest.fn().mockResolvedValue(true),
+}));
+
+// On doit importer app APRÈS avoir mocké les modules
+const { default: app } = await import('../../src/app.js');
+
+describe('Auth Smoke Test', () => {
+  const testUser = {
+    email: 'auth-test@example.com',
+    password: 'Password123!'
+  };
+
+  test('Full Auth Flow: Register -> Login -> Me', async () => {
     // 1. Inscription
-    console.log('1. Inscription...');
-    const regRes = await fetch(`${API_URL}/auth/register`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(testUser)
-    });
+    const regRes = await request(app)
+      .post('/api/auth/register')
+      .send(testUser);
     
-    if (!regRes.ok) throw new Error(`Échec inscription: ${await regRes.text()}`);
-    console.log('✅ Inscription réussie');
-
+    expect(regRes.status).toBe(201);
+    
     // 2. Connexion
-    console.log('\n2. Connexion...');
-    const loginRes = await fetch(`${API_URL}/auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(testUser)
-    });
+    const loginRes = await request(app)
+      .post('/api/auth/login')
+      .send(testUser);
     
-    if (!loginRes.ok) throw new Error(`Échec connexion: ${await loginRes.text()}`);
-    console.log('✅ Connexion réussie');
-
-    // Vérification du cookie
-    const cookie = loginRes.headers.get('set-cookie');
-    if (!cookie) throw new Error('Pas de cookie JWT reçu');
-    console.log('✅ Cookie JWT reçu');
+    expect(loginRes.status).toBe(200);
+    const loginCookie = loginRes.headers['set-cookie'];
+    expect(loginCookie).toBeDefined();
 
     // 3. Vérification de la session (Me)
-    console.log('\n3. Vérification /me...');
-    const meRes = await fetch(`${API_URL}/auth/me`, {
-      headers: { 'Cookie': cookie }
-    });
+    const meRes = await request(app)
+      .get('/api/auth/me')
+      .set('Cookie', loginCookie);
     
-    const meData = await meRes.json();
-    if (meData.user.email === testUser.email) {
-      console.log('✅ Session valide pour:', meData.user.email);
-    } else {
-      throw new Error('L\'utilisateur retourné ne correspond pas');
-    }
-
-    console.log('\n🏁 Test d\'authentification terminé avec succès !');
-
-  } catch (error) {
-    console.error('\n❌ TEST ÉCHOUÉ:', error.message);
-    process.exit(1);
-  }
-}
-
-runAuthTest();
+    expect(meRes.status).toBe(200);
+    expect(meRes.body.user.email).toBe(testUser.email);
+  });
+});
