@@ -16,10 +16,10 @@ const upload = multer({ storage: multer.memoryStorage() });
 // POST /api/admin/offers/import-csv
 // Reçoit un fichier via le champ 'file'
 router.post('/offers/import-csv',
-  requireAuth,
-  requireRole('admin'),
-  upload.single('file'),
-  adminController.importOffersCSV
+    requireAuth,
+    requireRole('admin'),
+    upload.single('file'),
+    adminController.importOffersCSV
 );
 
 export default router;

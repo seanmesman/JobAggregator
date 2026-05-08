@@ -1,0 +1,251 @@
+ref;intitule_poste;enseigne;branche;ville;code_postal;type_contrat;horaires_hebdo;salaire_mensuel_net;experience_min_mois;niveau_diplome;date_debut;email_candidature;avantages_resume;description_courte
+CO-2026-00001;Vendeur en magasin;Café des Arts;Café-restaurant;Dijon;21563;Stage;30;;46;;2026-04-06;emploi@cafedesarts.fr;;Poste à pourvoir en café-restaurant chez Café des Arts.
+CO-2026-00002;Cuisinier;FleurExpress;Fleuriste;Nîmes;30861;CDD;25;2310;;Bac+8 / Doctorat;;emploi@fleurexpress.fr;Formation interne;Poste à pourvoir en fleuriste chez FleurExpress.
+CO-2026-00003;Cuisinier;BioMarket;Distribution alimentaire bio;Toulon;;Freelance;;;0;;2026-04-02;;;Poste à pourvoir en distribution alimentaire bio chez BioMarket.
+CO-2026-00004;Chef de partie;ModaStyle;Prêt-à-porter;Saint-Étienne;42259;CDD;25;;54;;2026-05-28;emploi@modastyle.fr;;Poste à pourvoir en prêt-à-porter chez ModaStyle.
+CO-2026-00005;Boulanger;LibrairieMot;Librairie;Paris;75343;Freelance;30;2290;56;;;emploi@librairiemot.fr;Mutuelle, tickets restaurant;Poste à pourvoir en librairie chez LibrairieMot.
+CO-2026-00006;Conseiller clientèle;Le Petit Bistrot;Restauration traditionnelle;Villeurbanne;;CDI;20;1558;;;;emploi@lepetitbistrot.fr;;Poste à pourvoir en restauration traditionnelle chez Le Petit Bistrot.
+CO-2026-00007;Caissier;BijouxCréation;Bijouterie;Angers;49654;Stage;30;2706;4;;2026-04-09;emploi@bijouxcreation.fr;;Poste à pourvoir en bijouterie chez BijouxCréation.
+CO-2026-00008;Chef de partie;Le Petit Bistrot;Restauration traditionnelle;Lille;;Alternance;30;2338;20;;2026-04-15;emploi@lepetitbistrot.fr;Mutuelle, tickets restaurant;Poste à pourvoir en restauration traditionnelle chez Le Petit Bistrot.
+CO-2026-00009;Manager de point de vente;FleurExpress;Fleuriste;Nîmes;;Freelance;;1716;56;;2026-02-16;emploi@fleurexpress.fr;13ème mois;Poste à pourvoir en fleuriste chez FleurExpress.
+CO-2026-00010;Manager de point de vente;LibrairieMot;Librairie;Angers;49115;Freelance;39;;52;Bac+3;2026-03-31;emploi@librairiemot.fr;Réductions personnel;Poste à pourvoir en librairie chez LibrairieMot.
+CO-2026-00011;Boulanger;PharmaSanté;Pharmacie;Strasbourg;67194;Stage;39;1537;37;Bac+2;2026-03-23;emploi@pharmasante.fr;;
+CO-2026-00012;Cuisinier;Café des Arts;Café-restaurant;Nantes;;CDI;35;2990;44;Bac+3;2026-03-19;emploi@cafedesarts.fr;;Poste à pourvoir en café-restaurant chez Café des Arts.
+CO-2026-00013;Démonstrateur produit;BioMarket;Distribution alimentaire bio;Paris;75807;Stage;25;1722;57;;2026-02-07;emploi@biomarket.fr;13ème mois;Poste à pourvoir en distribution alimentaire bio chez BioMarket.
+CO-2026-00014;Conseiller clientèle;ÉlectroPlus;Électroménager;Nice;06530;Stage;35;;15;;;emploi@electroplus.fr;;Poste à pourvoir en électroménager chez ÉlectroPlus.
+CO-2026-00015;Commis de cuisine;BioMarket;Distribution alimentaire bio;Nîmes;30732;Alternance;;2360;29;Bac+8 / Doctorat;;emploi@biomarket.fr;;Poste à pourvoir en distribution alimentaire bio chez BioMarket.
+CO-2026-00016;Manager de point de vente;Boulangerie Lefèvre;Boulangerie-Pâtisserie;Paris;75929;CDD;20;1498;52;;;emploi@boulangerielefevre.fr;;
+CO-2026-00017;Hôte d'accueil;FleurExpress;Fleuriste;Dijon;21775;CDI;39;2593;40;Bac+3;;emploi@fleurexpress.fr;13ème mois;Poste à pourvoir en fleuriste chez FleurExpress.
+CO-2026-00018;Boulanger;PharmaSanté;Pharmacie;Bordeaux;33294;CDI;;;;;2026-02-10;emploi@pharmasante.fr;Primes mensuelles;Poste à pourvoir en pharmacie chez PharmaSanté.
+CO-2026-00019;Manager de point de vente;BijouxCréation;Bijouterie;Nantes;44857;Freelance;20;2956;16;Bac;2026-01-24;emploi@bijouxcreation.fr;13ème mois;Poste à pourvoir en bijouterie chez BijouxCréation.
+CO-2026-00020;Serveur;ÉlectroPlus;Électroménager;Lyon;69718;CDI;20;2212;45;;;emploi@electroplus.fr;;
+CO-2026-00021;Pâtissier;PharmaSanté;Pharmacie;Strasbourg;67326;Freelance;39;2861;13;Bac+2;2026-03-08;emploi@pharmasante.fr;Mutuelle, tickets restaurant;
+CO-2026-00022;Barista;LibrairieMot;Librairie;Saint-Étienne;;CDD;20;3195;13;CAP;2026-05-28;emploi@librairiemot.fr;;Poste à pourvoir en librairie chez LibrairieMot.
+CO-2026-00023;Pâtissier;ModaStyle;Prêt-à-porter;Dijon;21131;CDI;20;3060;2;;2026-04-12;emploi@modastyle.fr;Mutuelle, tickets restaurant;Poste à pourvoir en prêt-à-porter chez ModaStyle.
+CO-2026-00024;Réceptionnaire;Café des Arts;Café-restaurant;Strasbourg;;CDI;35;2734;12;;;;Formation interne;Poste à pourvoir en café-restaurant chez Café des Arts.
+CO-2026-00025;Caissier;BioMarket;Distribution alimentaire bio;Paris;75928;CDI;20;2606;3;;;emploi@biomarket.fr;;
+CO-2026-00026;Boulanger;Optic Vision;Optique;Bordeaux;33715;CDI;30;2513;56;;;emploi@opticvision.fr;Pourboires partagés;Poste à pourvoir en optique chez Optic Vision.
+CO-2026-00027;Vendeur en magasin;LibrairieMot;Librairie;Nantes;;Freelance;20;;;;;;;
+CO-2026-00028;Manager de point de vente;ÉlectroPlus;Électroménager;Bordeaux;;CDI;;2794;;;;emploi@electroplus.fr;Mutuelle, tickets restaurant;Poste à pourvoir en électroménager chez ÉlectroPlus.
+CO-2026-00029;Hôte d'accueil;BijouxCréation;Bijouterie;Rennes;;Freelance;25;;26;Bac+8 / Doctorat;2026-02-16;;;Poste à pourvoir en bijouterie chez BijouxCréation.
+CO-2026-00030;Chef de partie;ModaStyle;Prêt-à-porter;Angers;49829;Alternance;25;2285;;;2026-04-09;;Mutuelle, tickets restaurant;Poste à pourvoir en prêt-à-porter chez ModaStyle.
+CO-2026-00031;Démonstrateur produit;LibrairieMot;Librairie;Grenoble;38850;CDI;39;;;Bac;2026-04-11;;;
+CO-2026-00032;Barista;BurgerKing France;Restauration rapide;Paris;75298;Stage;39;2496;6;Bac;;emploi@burgerkingfrance.fr;Réductions personnel;Poste à pourvoir en restauration rapide chez BurgerKing France.
+CO-2026-00033;Vendeur en magasin;PharmaSanté;Pharmacie;Le Havre;76544;Stage;20;1548;;Bac+8 / Doctorat;2026-04-30;emploi@pharmasante.fr;;
+CO-2026-00034;Manager de point de vente;ÉlectroPlus;Électroménager;Saint-Étienne;42820;Freelance;39;2303;;Bac+8 / Doctorat;2026-02-28;emploi@electroplus.fr;Réductions personnel;Poste à pourvoir en électroménager chez ÉlectroPlus.
+CO-2026-00035;Réceptionnaire;ModaStyle;Prêt-à-porter;Angers;49574;Stage;35;1501;40;;2026-03-07;emploi@modastyle.fr;;Poste à pourvoir en prêt-à-porter chez ModaStyle.
+CO-2026-00036;Vendeur en magasin;FleurExpress;Fleuriste;Lille;;Alternance;;2105;9;Bac;2026-02-08;emploi@fleurexpress.fr;;Poste à pourvoir en fleuriste chez FleurExpress.
+CO-2026-00037;Cuisinier;Optic Vision;Optique;Strasbourg;;Stage;25;;41;Bac+8 / Doctorat;;emploi@opticvision.fr;Primes mensuelles;Poste à pourvoir en optique chez Optic Vision.
+CO-2026-00038;Boulanger;FleurExpress;Fleuriste;Marseille;;Stage;35;2758;38;Bac+2;;emploi@fleurexpress.fr;Formation interne;Poste à pourvoir en fleuriste chez FleurExpress.
+CO-2026-00039;Manager de point de vente;BioMarket;Distribution alimentaire bio;Lille;59741;Stage;35;2742;;Bac+5;;emploi@biomarket.fr;Formation interne;Poste à pourvoir en distribution alimentaire bio chez BioMarket.
+CO-2026-00040;Hôte d'accueil;BioMarket;Distribution alimentaire bio;Le Havre;76560;Intérim;;;26;Bac+3;2026-04-14;emploi@biomarket.fr;13ème mois;Poste à pourvoir en distribution alimentaire bio chez BioMarket.
+CO-2026-00041;Commis de cuisine;PharmaSanté;Pharmacie;Clermont-Ferrand;63249;Intérim;35;2979;51;;;;;
+CO-2026-00042;Caissier;Boulangerie Lefèvre;Boulangerie-Pâtisserie;Rennes;35818;Stage;20;;11;Bac+5;2026-03-06;;;
+CO-2026-00043;Réceptionnaire;BijouxCréation;Bijouterie;Grenoble;38232;CDD;39;2044;17;;2026-03-28;emploi@bijouxcreation.fr;;Poste à pourvoir en bijouterie chez BijouxCréation.
+CO-2026-00044;Vendeur en magasin;Optic Vision;Optique;Nice;06713;Stage;30;1447;;Bac;2026-05-11;emploi@opticvision.fr;;Poste à pourvoir en optique chez Optic Vision.
+CO-2026-00045;Préparateur de commandes;BioMarket;Distribution alimentaire bio;Dijon;21879;CDD;20;3033;46;Bac+8 / Doctorat;;emploi@biomarket.fr;Mutuelle, tickets restaurant;Poste à pourvoir en distribution alimentaire bio chez BioMarket.
+CO-2026-00046;Responsable de rayon;PharmaSanté;Pharmacie;Toulon;83691;CDD;30;1627;44;;2026-05-28;emploi@pharmasante.fr;Réductions personnel;Poste à pourvoir en pharmacie chez PharmaSanté.
+CO-2026-00047;Manager de point de vente;Boulangerie Lefèvre;Boulangerie-Pâtisserie;Clermont-Ferrand;63930;Freelance;;2063;;CAP;;emploi@boulangerielefevre.fr;;
+CO-2026-00048;Serveur;FleurExpress;Fleuriste;Nantes;;Alternance;35;;;;;emploi@fleurexpress.fr;13ème mois;Poste à pourvoir en fleuriste chez FleurExpress.
+CO-2026-00049;Serveur;ModaStyle;Prêt-à-porter;Toulon;83904;CDD;35;;32;Bac+2;2026-03-14;;Mutuelle, tickets restaurant;Poste à pourvoir en prêt-à-porter chez ModaStyle.
+CO-2026-00050;Barista;LibrairieMot;Librairie;Bordeaux;33809;Freelance;39;2088;60;;;emploi@librairiemot.fr;;
+CO-2026-00051;Serveur;Optic Vision;Optique;Toulon;83233;CDD;25;1974;50;;2026-04-07;emploi@opticvision.fr;Pourboires partagés;Poste à pourvoir en optique chez Optic Vision.
+CO-2026-00052;Caissier;BioMarket;Distribution alimentaire bio;Saint-Étienne;42375;Intérim;25;2532;11;Bac+8 / Doctorat;2026-03-02;emploi@biomarket.fr;;Poste à pourvoir en distribution alimentaire bio chez BioMarket.
+CO-2026-00053;Boulanger;BurgerKing France;Restauration rapide;Paris;75292;CDD;20;2467;54;Bac+8 / Doctorat;;;;
+CO-2026-00054;Serveur;BurgerKing France;Restauration rapide;Dijon;;Stage;;;9;Bac+8 / Doctorat;;emploi@burgerkingfrance.fr;Mutuelle, tickets restaurant;Poste à pourvoir en restauration rapide chez BurgerKing France.
+CO-2026-00055;Cuisinier;PharmaSanté;Pharmacie;Toulouse;31437;Intérim;39;1570;47;;2026-05-27;emploi@pharmasante.fr;13ème mois;Poste à pourvoir en pharmacie chez PharmaSanté.
+CO-2026-00056;Serveur;FleurExpress;Fleuriste;Toulon;83495;CDI;30;1680;36;;;emploi@fleurexpress.fr;13ème mois;Poste à pourvoir en fleuriste chez FleurExpress.
+CO-2026-00057;Commis de cuisine;ÉlectroPlus;Électroménager;Lyon;69828;CDI;25;2989;41;Bac+3;;emploi@electroplus.fr;;Poste à pourvoir en électroménager chez ÉlectroPlus.
+CO-2026-00058;Caissier;LibrairieMot;Librairie;Grenoble;38406;CDD;20;1957;0;Bac+5;2026-04-28;emploi@librairiemot.fr;Réductions personnel;
+CO-2026-00059;Barista;Le Petit Bistrot;Restauration traditionnelle;Lyon;69909;Freelance;25;2314;11;CAP;2026-01-20;emploi@lepetitbistrot.fr;Réductions personnel;Poste à pourvoir en restauration traditionnelle chez Le Petit Bistrot.
+CO-2026-00060;Chef de partie;ÉlectroPlus;Électroménager;Bordeaux;;Intérim;20;2940;43;;2026-03-04;emploi@electroplus.fr;;Poste à pourvoir en électroménager chez ÉlectroPlus.
+CO-2026-00061;Vendeur en magasin;FleurExpress;Fleuriste;Bordeaux;;Alternance;39;2613;45;Bac+2;2026-05-13;emploi@fleurexpress.fr;;
+CO-2026-00062;Boulanger;FleurExpress;Fleuriste;Toulouse;31247;Freelance;30;3184;50;CAP;2026-04-07;emploi@fleurexpress.fr;;
+CO-2026-00063;Conseiller clientèle;Optic Vision;Optique;Rennes;35265;Alternance;39;;9;Bac+5;2026-03-20;emploi@opticvision.fr;Réductions personnel;Poste à pourvoir en optique chez Optic Vision.
+CO-2026-00064;Cuisinier;Optic Vision;Optique;Angers;49425;Alternance;25;;22;;2026-03-19;;Primes mensuelles;Poste à pourvoir en optique chez Optic Vision.
+CO-2026-00065;Démonstrateur produit;BioMarket;Distribution alimentaire bio;Nîmes;30872;Alternance;30;;;Bac;2026-05-04;emploi@biomarket.fr;Primes mensuelles;Poste à pourvoir en distribution alimentaire bio chez BioMarket.
+CO-2026-00066;Chef de partie;FleurExpress;Fleuriste;Toulon;;CDI;30;2792;7;;2026-03-04;emploi@fleurexpress.fr;13ème mois;Poste à pourvoir en fleuriste chez FleurExpress.
+CO-2026-00067;Hôte d'accueil;BijouxCréation;Bijouterie;Toulon;;Stage;35;;53;Bac+2;2026-02-27;emploi@bijouxcreation.fr;Réductions personnel;Poste à pourvoir en bijouterie chez BijouxCréation.
+CO-2026-00068;Barista;Boulangerie Lefèvre;Boulangerie-Pâtisserie;Paris;75554;Alternance;39;;14;Bac+3;;emploi@boulangerielefevre.fr;;
+CO-2026-00069;Caissier;Optic Vision;Optique;Nantes;44957;Alternance;;2625;;;2026-03-14;emploi@opticvision.fr;Mutuelle, tickets restaurant;Poste à pourvoir en optique chez Optic Vision.
+CO-2026-00070;Vendeur en magasin;FleurExpress;Fleuriste;Toulouse;31197;CDI;39;;28;;2026-04-21;emploi@fleurexpress.fr;;Poste à pourvoir en fleuriste chez FleurExpress.
+CO-2026-00071;Livreur;BurgerKing France;Restauration rapide;Dijon;21291;Freelance;39;1516;20;Bac;2026-05-10;emploi@burgerkingfrance.fr;;Poste à pourvoir en restauration rapide chez BurgerKing France.
+CO-2026-00072;Vendeur en magasin;Optic Vision;Optique;Toulouse;31912;Alternance;;2408;13;;2026-05-28;emploi@opticvision.fr;;
+CO-2026-00073;Pâtissier;ModaStyle;Prêt-à-porter;Toulon;83428;Freelance;35;;31;;;emploi@modastyle.fr;;Poste à pourvoir en prêt-à-porter chez ModaStyle.
+CO-2026-00074;Chef de partie;ModaStyle;Prêt-à-porter;Lyon;;Intérim;20;2423;4;Bac+3;;emploi@modastyle.fr;Réductions personnel;Poste à pourvoir en prêt-à-porter chez ModaStyle.
+CO-2026-00075;Démonstrateur produit;Le Petit Bistrot;Restauration traditionnelle;Dijon;21881;Stage;30;2584;2;CAP;2026-04-15;emploi@lepetitbistrot.fr;;Poste à pourvoir en restauration traditionnelle chez Le Petit Bistrot.
+CO-2026-00076;Barista;BijouxCréation;Bijouterie;Toulon;83990;Intérim;;;35;;2026-05-12;emploi@bijouxcreation.fr;;Poste à pourvoir en bijouterie chez BijouxCréation.
+CO-2026-00077;Commis de cuisine;Café des Arts;Café-restaurant;Marseille;13614;Stage;;;;Bac+8 / Doctorat;;emploi@cafedesarts.fr;13ème mois;
+CO-2026-00078;Boulanger;PharmaSanté;Pharmacie;Saint-Étienne;42585;Stage;30;1600;52;;;emploi@pharmasante.fr;;Poste à pourvoir en pharmacie chez PharmaSanté.
+CO-2026-00079;Caissier;Optic Vision;Optique;Reims;;Intérim;;2277;44;;;emploi@opticvision.fr;;Poste à pourvoir en optique chez Optic Vision.
+CO-2026-00080;Chef de partie;BijouxCréation;Bijouterie;Toulouse;31495;Stage;;2257;25;Bac+5;2026-03-11;emploi@bijouxcreation.fr;;Poste à pourvoir en bijouterie chez BijouxCréation.
+CO-2026-00081;Commis de cuisine;BijouxCréation;Bijouterie;Rennes;35723;Stage;;2732;10;Bac+8 / Doctorat;;emploi@bijouxcreation.fr;;Poste à pourvoir en bijouterie chez BijouxCréation.
+CO-2026-00082;Hôte d'accueil;BioMarket;Distribution alimentaire bio;Nantes;44240;Stage;30;1429;6;;2026-04-17;;Formation interne;
+CO-2026-00083;Conseiller clientèle;BijouxCréation;Bijouterie;Lille;59827;CDI;;2030;28;Bac+3;;;Formation interne;Poste à pourvoir en bijouterie chez BijouxCréation.
+CO-2026-00084;Réceptionnaire;BurgerKing France;Restauration rapide;Rennes;35316;Stage;25;2671;;Bac+5;;;;Poste à pourvoir en restauration rapide chez BurgerKing France.
+CO-2026-00085;Manager de point de vente;ModaStyle;Prêt-à-porter;Saint-Étienne;42077;CDI;25;2051;24;;2026-05-15;emploi@modastyle.fr;;Poste à pourvoir en prêt-à-porter chez ModaStyle.
+CO-2026-00086;Commis de cuisine;LibrairieMot;Librairie;Clermont-Ferrand;63793;Freelance;30;1878;14;;;emploi@librairiemot.fr;;
+CO-2026-00087;Cuisinier;Café des Arts;Café-restaurant;Nice;06669;Stage;20;2175;27;;;emploi@cafedesarts.fr;Pourboires partagés;Poste à pourvoir en café-restaurant chez Café des Arts.
+CO-2026-00088;Démonstrateur produit;ÉlectroPlus;Électroménager;Toulouse;31980;Alternance;35;;;Bac+8 / Doctorat;2026-05-10;emploi@electroplus.fr;Pourboires partagés;Poste à pourvoir en électroménager chez ÉlectroPlus.
+CO-2026-00089;Boulanger;ÉlectroPlus;Électroménager;Reims;;CDD;30;;53;;2026-02-15;emploi@electroplus.fr;Réductions personnel;Poste à pourvoir en électroménager chez ÉlectroPlus.
+CO-2026-00090;Hôte d'accueil;FleurExpress;Fleuriste;Paris;75582;Freelance;35;;20;Bac;2026-02-28;emploi@fleurexpress.fr;;Poste à pourvoir en fleuriste chez FleurExpress.
+CO-2026-00091;Démonstrateur produit;BurgerKing France;Restauration rapide;Reims;51139;Alternance;25;;18;;;emploi@burgerkingfrance.fr;Formation interne;Poste à pourvoir en restauration rapide chez BurgerKing France.
+CO-2026-00092;Hôte d'accueil;Optic Vision;Optique;Paris;75884;Freelance;20;;54;Bac+2;;;;Poste à pourvoir en optique chez Optic Vision.
+CO-2026-00093;Préparateur de commandes;FleurExpress;Fleuriste;Le Havre;76442;CDI;;1556;34;;2026-04-03;;;Poste à pourvoir en fleuriste chez FleurExpress.
+CO-2026-00094;Hôte d'accueil;ÉlectroPlus;Électroménager;Clermont-Ferrand;;Freelance;39;;1;;;emploi@electroplus.fr;Mutuelle, tickets restaurant;Poste à pourvoir en électroménager chez ÉlectroPlus.
+CO-2026-00095;Hôte d'accueil;BijouxCréation;Bijouterie;Lille;59182;CDI;;;44;;;emploi@bijouxcreation.fr;;Poste à pourvoir en bijouterie chez BijouxCréation.
+CO-2026-00096;Commis de cuisine;ÉlectroPlus;Électroménager;Dijon;21762;Alternance;30;2453;50;;;;;Poste à pourvoir en électroménager chez ÉlectroPlus.
+CO-2026-00097;Manager de point de vente;BioMarket;Distribution alimentaire bio;Paris;;CDI;20;3141;48;;;emploi@biomarket.fr;Pourboires partagés;
+CO-2026-00098;Démonstrateur produit;ModaStyle;Prêt-à-porter;Dijon;21358;Alternance;35;1499;57;Bac;2026-03-31;emploi@modastyle.fr;Réductions personnel;Poste à pourvoir en prêt-à-porter chez ModaStyle.
+CO-2026-00099;Barista;BurgerKing France;Restauration rapide;Saint-Étienne;42756;CDD;20;2500;4;Bac+8 / Doctorat;;;Primes mensuelles;Poste à pourvoir en restauration rapide chez BurgerKing France.
+CO-2026-00100;Conseiller clientèle;FleurExpress;Fleuriste;Rennes;35887;Alternance;35;;11;Bac+8 / Doctorat;2026-03-10;emploi@fleurexpress.fr;;
+CO-2026-00101;Conseiller clientèle;FleurExpress;Fleuriste;Lille;;Freelance;30;;18;Bac+8 / Doctorat;2026-05-03;emploi@fleurexpress.fr;;
+CO-2026-00102;Hôte d'accueil;BioMarket;Distribution alimentaire bio;Dijon;21476;Freelance;;1976;1;Bac+2;2026-03-07;emploi@biomarket.fr;Mutuelle, tickets restaurant;Poste à pourvoir en distribution alimentaire bio chez BioMarket.
+CO-2026-00103;Caissier;BioMarket;Distribution alimentaire bio;Strasbourg;;CDI;20;2569;54;Bac+2;2026-01-17;emploi@biomarket.fr;13ème mois;
+CO-2026-00104;Préparateur de commandes;Optic Vision;Optique;Toulon;;CDD;;3171;;;2026-03-21;;13ème mois;Poste à pourvoir en optique chez Optic Vision.
+CO-2026-00105;Barista;BijouxCréation;Bijouterie;Marseille;13061;Stage;39;2943;42;;;emploi@bijouxcreation.fr;;Poste à pourvoir en bijouterie chez BijouxCréation.
+CO-2026-00106;Livreur;ÉlectroPlus;Électroménager;Angers;49766;Stage;35;;4;;2026-02-23;emploi@electroplus.fr;13ème mois;Poste à pourvoir en électroménager chez ÉlectroPlus.
+CO-2026-00107;Responsable de rayon;LibrairieMot;Librairie;Saint-Étienne;42666;Freelance;25;2850;;;2026-04-26;emploi@librairiemot.fr;Formation interne;Poste à pourvoir en librairie chez LibrairieMot.
+CO-2026-00108;Commis de cuisine;BijouxCréation;Bijouterie;Bordeaux;33747;Freelance;25;2416;27;Bac+2;2026-01-09;emploi@bijouxcreation.fr;Réductions personnel;Poste à pourvoir en bijouterie chez BijouxCréation.
+CO-2026-00109;Caissier;Le Petit Bistrot;Restauration traditionnelle;Nîmes;30385;Stage;35;2029;28;;2026-03-11;emploi@lepetitbistrot.fr;Pourboires partagés;Poste à pourvoir en restauration traditionnelle chez Le Petit Bistrot.
+CO-2026-00110;Pâtissier;BioMarket;Distribution alimentaire bio;Reims;;CDI;20;2928;55;;;emploi@biomarket.fr;;Poste à pourvoir en distribution alimentaire bio chez BioMarket.
+CO-2026-00111;Réceptionnaire;LibrairieMot;Librairie;Rennes;35887;Alternance;30;1595;13;CAP;2026-05-19;emploi@librairiemot.fr;;Poste à pourvoir en librairie chez LibrairieMot.
+CO-2026-00112;Démonstrateur produit;Le Petit Bistrot;Restauration traditionnelle;Le Havre;76973;Freelance;30;2706;;;2026-02-10;emploi@lepetitbistrot.fr;13ème mois;
+CO-2026-00113;Préparateur de commandes;Le Petit Bistrot;Restauration traditionnelle;Nantes;44384;Stage;39;3119;56;CAP;;emploi@lepetitbistrot.fr;13ème mois;
+CO-2026-00114;Chef de partie;PharmaSanté;Pharmacie;Lyon;69056;Freelance;20;3077;;Bac+3;2026-04-23;emploi@pharmasante.fr;;Poste à pourvoir en pharmacie chez PharmaSanté.
+CO-2026-00115;Serveur;BioMarket;Distribution alimentaire bio;Lyon;69601;CDD;20;;20;Bac;2026-05-25;emploi@biomarket.fr;;Poste à pourvoir en distribution alimentaire bio chez BioMarket.
+CO-2026-00116;Caissier;Boulangerie Lefèvre;Boulangerie-Pâtisserie;Marseille;13228;CDD;20;3055;;;;;13ème mois;Poste à pourvoir en boulangerie-pâtisserie chez Boulangerie Lefèvre.
+CO-2026-00117;Hôte d'accueil;ÉlectroPlus;Électroménager;Reims;51416;CDD;30;2066;56;Bac+2;;;;Poste à pourvoir en électroménager chez ÉlectroPlus.
+CO-2026-00118;Serveur;Café des Arts;Café-restaurant;Marseille;13632;CDI;35;1614;58;;;emploi@cafedesarts.fr;;Poste à pourvoir en café-restaurant chez Café des Arts.
+CO-2026-00119;Serveur;Café des Arts;Café-restaurant;Nice;06757;Alternance;39;1689;26;;2026-04-28;emploi@cafedesarts.fr;Primes mensuelles;Poste à pourvoir en café-restaurant chez Café des Arts.
+CO-2026-00120;Boulanger;ModaStyle;Prêt-à-porter;Paris;75198;Alternance;39;3037;59;;;;;Poste à pourvoir en prêt-à-porter chez ModaStyle.
+CO-2026-00121;Caissier;ModaStyle;Prêt-à-porter;Nîmes;;Intérim;25;;9;CAP;2026-03-31;emploi@modastyle.fr;;Poste à pourvoir en prêt-à-porter chez ModaStyle.
+CO-2026-00122;Pâtissier;ModaStyle;Prêt-à-porter;Clermont-Ferrand;;Stage;;;;CAP;;;;Poste à pourvoir en prêt-à-porter chez ModaStyle.
+CO-2026-00123;Commis de cuisine;Boulangerie Lefèvre;Boulangerie-Pâtisserie;Rennes;35029;CDD;30;;26;;;emploi@boulangerielefevre.fr;;Poste à pourvoir en boulangerie-pâtisserie chez Boulangerie Lefèvre.
+CO-2026-00124;Hôte d'accueil;PharmaSanté;Pharmacie;Villeurbanne;;Alternance;30;1818;;CAP;2026-04-06;emploi@pharmasante.fr;;Poste à pourvoir en pharmacie chez PharmaSanté.
+CO-2026-00125;Barista;ÉlectroPlus;Électroménager;Toulon;83933;CDI;25;;;CAP;2026-05-03;emploi@electroplus.fr;;Poste à pourvoir en électroménager chez ÉlectroPlus.
+CO-2026-00126;Boulanger;Café des Arts;Café-restaurant;Dijon;21603;Intérim;35;1563;48;;2026-04-24;;;
+CO-2026-00127;Pâtissier;BioMarket;Distribution alimentaire bio;Nîmes;;Stage;20;;;CAP;2026-02-14;emploi@biomarket.fr;;
+CO-2026-00128;Caissier;LibrairieMot;Librairie;Dijon;21654;Freelance;30;2892;;;2026-03-01;emploi@librairiemot.fr;;Poste à pourvoir en librairie chez LibrairieMot.
+CO-2026-00129;Commis de cuisine;LibrairieMot;Librairie;Nice;06912;Stage;39;;;Bac;2026-04-26;emploi@librairiemot.fr;Primes mensuelles;Poste à pourvoir en librairie chez LibrairieMot.
+CO-2026-00130;Pâtissier;ÉlectroPlus;Électroménager;Toulon;;Intérim;35;;58;;2026-04-17;;;Poste à pourvoir en électroménager chez ÉlectroPlus.
+CO-2026-00131;Barista;FleurExpress;Fleuriste;Reims;;Stage;25;;60;Bac+3;2026-02-15;emploi@fleurexpress.fr;Réductions personnel;Poste à pourvoir en fleuriste chez FleurExpress.
+CO-2026-00132;Pâtissier;Le Petit Bistrot;Restauration traditionnelle;Marseille;13651;Freelance;35;2800;;Bac;;emploi@lepetitbistrot.fr;13ème mois;Poste à pourvoir en restauration traditionnelle chez Le Petit Bistrot.
+CO-2026-00133;Conseiller clientèle;ÉlectroPlus;Électroménager;Reims;;Intérim;35;2036;;CAP;;emploi@electroplus.fr;13ème mois;Poste à pourvoir en électroménager chez ÉlectroPlus.
+CO-2026-00134;Chef de partie;Boulangerie Lefèvre;Boulangerie-Pâtisserie;Toulouse;31803;CDI;20;2953;;Bac+2;2026-04-04;emploi@boulangerielefevre.fr;;Poste à pourvoir en boulangerie-pâtisserie chez Boulangerie Lefèvre.
+CO-2026-00135;Hôte d'accueil;BurgerKing France;Restauration rapide;Nantes;;Freelance;20;2562;40;;2026-03-26;emploi@burgerkingfrance.fr;13ème mois;Poste à pourvoir en restauration rapide chez BurgerKing France.
+CO-2026-00136;Préparateur de commandes;PharmaSanté;Pharmacie;Paris;75858;CDD;35;;15;Bac+2;2026-02-19;emploi@pharmasante.fr;13ème mois;Poste à pourvoir en pharmacie chez PharmaSanté.
+CO-2026-00137;Hôte d'accueil;LibrairieMot;Librairie;Lyon;69911;Alternance;30;2931;;Bac+3;;emploi@librairiemot.fr;;Poste à pourvoir en librairie chez LibrairieMot.
+CO-2026-00138;Hôte d'accueil;ModaStyle;Prêt-à-porter;Angers;49357;Alternance;;;;;;emploi@modastyle.fr;;Poste à pourvoir en prêt-à-porter chez ModaStyle.
+CO-2026-00139;Préparateur de commandes;Boulangerie Lefèvre;Boulangerie-Pâtisserie;Dijon;21348;Freelance;25;1582;58;Bac;;emploi@boulangerielefevre.fr;;Poste à pourvoir en boulangerie-pâtisserie chez Boulangerie Lefèvre.
+CO-2026-00140;Manager de point de vente;Boulangerie Lefèvre;Boulangerie-Pâtisserie;Dijon;21351;Intérim;39;2827;36;CAP;;emploi@boulangerielefevre.fr;Pourboires partagés;Poste à pourvoir en boulangerie-pâtisserie chez Boulangerie Lefèvre.
+CO-2026-00141;Hôte d'accueil;ÉlectroPlus;Électroménager;Strasbourg;67102;Stage;39;2508;11;Bac+5;2026-04-19;emploi@electroplus.fr;;Poste à pourvoir en électroménager chez ÉlectroPlus.
+CO-2026-00142;Boulanger;Boulangerie Lefèvre;Boulangerie-Pâtisserie;Le Havre;76310;Intérim;25;2707;53;;;emploi@boulangerielefevre.fr;13ème mois;Poste à pourvoir en boulangerie-pâtisserie chez Boulangerie Lefèvre.
+CO-2026-00143;Barista;BurgerKing France;Restauration rapide;Lyon;69414;Stage;20;;13;Bac+2;;emploi@burgerkingfrance.fr;13ème mois;
+CO-2026-00144;Manager de point de vente;BurgerKing France;Restauration rapide;Lille;59679;Intérim;30;2821;;Bac+3;2026-02-15;emploi@burgerkingfrance.fr;Primes mensuelles;
+CO-2026-00145;Préparateur de commandes;Café des Arts;Café-restaurant;Toulouse;;Intérim;30;2357;13;Bac+5;2026-03-19;emploi@cafedesarts.fr;;Poste à pourvoir en café-restaurant chez Café des Arts.
+CO-2026-00146;Pâtissier;ÉlectroPlus;Électroménager;Dijon;21612;Alternance;30;;;;2026-05-09;emploi@electroplus.fr;;Poste à pourvoir en électroménager chez ÉlectroPlus.
+CO-2026-00147;Pâtissier;BijouxCréation;Bijouterie;Rennes;;CDI;35;1608;;Bac+3;2026-04-11;emploi@bijouxcreation.fr;;Poste à pourvoir en bijouterie chez BijouxCréation.
+CO-2026-00148;Préparateur de commandes;Le Petit Bistrot;Restauration traditionnelle;Nîmes;30730;Freelance;;1485;;Bac+8 / Doctorat;2026-03-06;emploi@lepetitbistrot.fr;;Poste à pourvoir en restauration traditionnelle chez Le Petit Bistrot.
+CO-2026-00149;Caissier;ÉlectroPlus;Électroménager;Clermont-Ferrand;63031;CDI;35;2935;2;Bac+3;;emploi@electroplus.fr;;Poste à pourvoir en électroménager chez ÉlectroPlus.
+CO-2026-00150;Conseiller clientèle;BijouxCréation;Bijouterie;Nice;06767;Freelance;25;2761;;;2026-02-18;emploi@bijouxcreation.fr;;
+CO-2026-00151;Caissier;BurgerKing France;Restauration rapide;Toulon;83500;Alternance;25;;34;Bac+5;2026-01-26;emploi@burgerkingfrance.fr;Réductions personnel;Poste à pourvoir en restauration rapide chez BurgerKing France.
+CO-2026-00152;Pâtissier;FleurExpress;Fleuriste;Rennes;35504;Freelance;25;;25;Bac+8 / Doctorat;;emploi@fleurexpress.fr;;Poste à pourvoir en fleuriste chez FleurExpress.
+CO-2026-00153;Livreur;BijouxCréation;Bijouterie;Paris;75052;Intérim;25;3047;;Bac+8 / Doctorat;;emploi@bijouxcreation.fr;;Poste à pourvoir en bijouterie chez BijouxCréation.
+CO-2026-00154;Boulanger;BijouxCréation;Bijouterie;Dijon;21605;Intérim;20;1689;56;Bac+5;2026-05-24;emploi@bijouxcreation.fr;;Poste à pourvoir en bijouterie chez BijouxCréation.
+CO-2026-00155;Responsable de rayon;ModaStyle;Prêt-à-porter;Reims;51162;CDI;20;2599;31;;2026-06-01;;;Poste à pourvoir en prêt-à-porter chez ModaStyle.
+CO-2026-00156;Conseiller clientèle;Optic Vision;Optique;Lille;59936;Intérim;25;1770;23;;;emploi@opticvision.fr;;Poste à pourvoir en optique chez Optic Vision.
+CO-2026-00157;Vendeur en magasin;LibrairieMot;Librairie;Grenoble;38523;Intérim;30;1695;3;Bac;;emploi@librairiemot.fr;Formation interne;Poste à pourvoir en librairie chez LibrairieMot.
+CO-2026-00158;Boulanger;Café des Arts;Café-restaurant;Dijon;;Alternance;25;1739;1;;;emploi@cafedesarts.fr;Formation interne;Poste à pourvoir en café-restaurant chez Café des Arts.
+CO-2026-00159;Réceptionnaire;Boulangerie Lefèvre;Boulangerie-Pâtisserie;Strasbourg;67520;Alternance;30;;58;Bac+3;2026-01-10;emploi@boulangerielefevre.fr;;Poste à pourvoir en boulangerie-pâtisserie chez Boulangerie Lefèvre.
+CO-2026-00160;Réceptionnaire;ÉlectroPlus;Électroménager;Paris;75431;Intérim;20;2703;26;Bac;2026-03-16;emploi@electroplus.fr;13ème mois;Poste à pourvoir en électroménager chez ÉlectroPlus.
+CO-2026-00161;Commis de cuisine;Boulangerie Lefèvre;Boulangerie-Pâtisserie;Bordeaux;33846;Alternance;30;2740;21;Bac+3;2026-05-17;emploi@boulangerielefevre.fr;;Poste à pourvoir en boulangerie-pâtisserie chez Boulangerie Lefèvre.
+CO-2026-00162;Caissier;LibrairieMot;Librairie;Lille;59816;Freelance;35;2721;0;;2026-05-08;emploi@librairiemot.fr;;Poste à pourvoir en librairie chez LibrairieMot.
+CO-2026-00163;Cuisinier;BurgerKing France;Restauration rapide;Toulouse;;Freelance;35;2351;0;;;emploi@burgerkingfrance.fr;Primes mensuelles;
+CO-2026-00164;Serveur;LibrairieMot;Librairie;Paris;75178;Alternance;39;2905;59;CAP;;;Formation interne;
+CO-2026-00165;Chef de partie;BioMarket;Distribution alimentaire bio;Angers;49305;Intérim;39;;5;CAP;2026-05-19;;Réductions personnel;Poste à pourvoir en distribution alimentaire bio chez BioMarket.
+CO-2026-00166;Commis de cuisine;ÉlectroPlus;Électroménager;Toulouse;31897;Intérim;20;2023;3;CAP;;emploi@electroplus.fr;;Poste à pourvoir en électroménager chez ÉlectroPlus.
+CO-2026-00167;Réceptionnaire;BurgerKing France;Restauration rapide;Grenoble;38504;CDI;35;2832;1;;2026-01-22;emploi@burgerkingfrance.fr;;Poste à pourvoir en restauration rapide chez BurgerKing France.
+CO-2026-00168;Barista;LibrairieMot;Librairie;Lille;59828;Intérim;39;2609;;Bac;;emploi@librairiemot.fr;;Poste à pourvoir en librairie chez LibrairieMot.
+CO-2026-00169;Préparateur de commandes;LibrairieMot;Librairie;Lille;59317;Intérim;39;3036;45;Bac+3;2026-02-19;emploi@librairiemot.fr;Mutuelle, tickets restaurant;
+CO-2026-00170;Préparateur de commandes;ÉlectroPlus;Électroménager;Dijon;21270;CDI;20;;;;2026-06-05;emploi@electroplus.fr;Mutuelle, tickets restaurant;Poste à pourvoir en électroménager chez ÉlectroPlus.
+CO-2026-00171;Caissier;ÉlectroPlus;Électroménager;Rennes;35495;Alternance;39;2996;54;;2026-02-20;emploi@electroplus.fr;;Poste à pourvoir en électroménager chez ÉlectroPlus.
+CO-2026-00172;Conseiller clientèle;FleurExpress;Fleuriste;Le Havre;76689;Alternance;30;2344;9;Bac+5;2026-03-22;;;
+CO-2026-00173;Responsable de rayon;BurgerKing France;Restauration rapide;Angers;;Freelance;30;;26;;;;13ème mois;Poste à pourvoir en restauration rapide chez BurgerKing France.
+CO-2026-00174;Livreur;PharmaSanté;Pharmacie;Dijon;21639;Alternance;35;2299;38;;2026-02-10;emploi@pharmasante.fr;Mutuelle, tickets restaurant;Poste à pourvoir en pharmacie chez PharmaSanté.
+CO-2026-00175;Manager de point de vente;FleurExpress;Fleuriste;Marseille;13804;CDI;35;2955;15;;2026-04-10;;;Poste à pourvoir en fleuriste chez FleurExpress.
+CO-2026-00176;Barista;BioMarket;Distribution alimentaire bio;Strasbourg;;CDI;25;1841;39;;2026-04-19;emploi@biomarket.fr;;Poste à pourvoir en distribution alimentaire bio chez BioMarket.
+CO-2026-00177;Vendeur en magasin;BijouxCréation;Bijouterie;Bordeaux;;Alternance;39;;41;Bac;2026-04-17;emploi@bijouxcreation.fr;Réductions personnel;Poste à pourvoir en bijouterie chez BijouxCréation.
+CO-2026-00178;Boulanger;Boulangerie Lefèvre;Boulangerie-Pâtisserie;Saint-Étienne;42962;Stage;39;;35;Bac+2;2026-05-16;emploi@boulangerielefevre.fr;;
+CO-2026-00179;Cuisinier;ÉlectroPlus;Électroménager;Le Havre;76926;Freelance;;2063;;Bac+3;;;;Poste à pourvoir en électroménager chez ÉlectroPlus.
+CO-2026-00180;Caissier;LibrairieMot;Librairie;Paris;75184;CDD;;1666;;;;emploi@librairiemot.fr;Mutuelle, tickets restaurant;Poste à pourvoir en librairie chez LibrairieMot.
+CO-2026-00181;Réceptionnaire;BurgerKing France;Restauration rapide;Villeurbanne;;Freelance;39;;30;;;emploi@burgerkingfrance.fr;;Poste à pourvoir en restauration rapide chez BurgerKing France.
+CO-2026-00182;Pâtissier;FleurExpress;Fleuriste;Villeurbanne;69317;CDI;35;1417;15;Bac;;emploi@fleurexpress.fr;Pourboires partagés;Poste à pourvoir en fleuriste chez FleurExpress.
+CO-2026-00183;Vendeur en magasin;Boulangerie Lefèvre;Boulangerie-Pâtisserie;Nice;06163;CDI;35;2139;19;;;emploi@boulangerielefevre.fr;;Poste à pourvoir en boulangerie-pâtisserie chez Boulangerie Lefèvre.
+CO-2026-00184;Vendeur en magasin;FleurExpress;Fleuriste;Reims;51757;CDI;30;1750;25;;2026-05-07;emploi@fleurexpress.fr;;Poste à pourvoir en fleuriste chez FleurExpress.
+CO-2026-00185;Conseiller clientèle;BioMarket;Distribution alimentaire bio;Strasbourg;67586;Freelance;35;;57;Bac;2026-02-13;emploi@biomarket.fr;Primes mensuelles;Poste à pourvoir en distribution alimentaire bio chez BioMarket.
+CO-2026-00186;Préparateur de commandes;LibrairieMot;Librairie;Dijon;21274;Freelance;20;;40;Bac+3;;;;Poste à pourvoir en librairie chez LibrairieMot.
+CO-2026-00187;Serveur;Le Petit Bistrot;Restauration traditionnelle;Villeurbanne;69047;Freelance;25;;;Bac+8 / Doctorat;2026-02-15;emploi@lepetitbistrot.fr;;Poste à pourvoir en restauration traditionnelle chez Le Petit Bistrot.
+CO-2026-00188;Serveur;ÉlectroPlus;Électroménager;Angers;49607;Stage;39;;;;2026-02-17;emploi@electroplus.fr;;
+CO-2026-00189;Serveur;FleurExpress;Fleuriste;Rennes;35879;Stage;25;2012;35;Bac+3;;emploi@fleurexpress.fr;Pourboires partagés;Poste à pourvoir en fleuriste chez FleurExpress.
+CO-2026-00190;Hôte d'accueil;FleurExpress;Fleuriste;Grenoble;;Intérim;35;2383;;;;emploi@fleurexpress.fr;Primes mensuelles;Poste à pourvoir en fleuriste chez FleurExpress.
+CO-2026-00191;Responsable de rayon;ÉlectroPlus;Électroménager;Dijon;21345;Intérim;30;1856;;Bac+5;;emploi@electroplus.fr;;Poste à pourvoir en électroménager chez ÉlectroPlus.
+CO-2026-00192;Caissier;LibrairieMot;Librairie;Lyon;69031;Freelance;30;1419;38;CAP;2026-04-24;emploi@librairiemot.fr;;Poste à pourvoir en librairie chez LibrairieMot.
+CO-2026-00193;Caissier;ÉlectroPlus;Électroménager;Lille;59157;CDD;35;;38;;;;;Poste à pourvoir en électroménager chez ÉlectroPlus.
+CO-2026-00194;Commis de cuisine;BijouxCréation;Bijouterie;Toulouse;31471;CDD;;2036;58;;;emploi@bijouxcreation.fr;;Poste à pourvoir en bijouterie chez BijouxCréation.
+CO-2026-00195;Démonstrateur produit;BioMarket;Distribution alimentaire bio;Strasbourg;67625;Intérim;30;2318;;;;emploi@biomarket.fr;Primes mensuelles;Poste à pourvoir en distribution alimentaire bio chez BioMarket.
+CO-2026-00196;Vendeur en magasin;FleurExpress;Fleuriste;Marseille;;CDD;25;2283;49;Bac;2026-03-13;emploi@fleurexpress.fr;13ème mois;Poste à pourvoir en fleuriste chez FleurExpress.
+CO-2026-00197;Livreur;Boulangerie Lefèvre;Boulangerie-Pâtisserie;Toulon;83862;Alternance;20;3170;53;;2026-03-06;emploi@boulangerielefevre.fr;;Poste à pourvoir en boulangerie-pâtisserie chez Boulangerie Lefèvre.
+CO-2026-00198;Réceptionnaire;Optic Vision;Optique;Bordeaux;33410;Freelance;25;;;Bac+8 / Doctorat;2026-01-26;emploi@opticvision.fr;Formation interne;Poste à pourvoir en optique chez Optic Vision.
+CO-2026-00199;Chef de partie;BurgerKing France;Restauration rapide;Paris;75327;Intérim;39;3171;11;Bac+8 / Doctorat;2026-03-06;emploi@burgerkingfrance.fr;;
+CO-2026-00200;Barista;FleurExpress;Fleuriste;Bordeaux;;Intérim;25;1503;11;Bac;2026-03-11;emploi@fleurexpress.fr;;Poste à pourvoir en fleuriste chez FleurExpress.
+CO-2026-00201;Conseiller clientèle;ModaStyle;Prêt-à-porter;Lyon;69235;CDI;30;1548;;CAP;2026-02-15;;Primes mensuelles;
+CO-2026-00202;Caissier;BurgerKing France;Restauration rapide;Lille;;Stage;25;1711;57;Bac+8 / Doctorat;;;Réductions personnel;Poste à pourvoir en restauration rapide chez BurgerKing France.
+CO-2026-00203;Manager de point de vente;Boulangerie Lefèvre;Boulangerie-Pâtisserie;Dijon;;Freelance;20;;;Bac+8 / Doctorat;;;;Poste à pourvoir en boulangerie-pâtisserie chez Boulangerie Lefèvre.
+CO-2026-00204;Préparateur de commandes;Le Petit Bistrot;Restauration traditionnelle;Reims;51509;Stage;35;1648;57;;2026-05-03;emploi@lepetitbistrot.fr;;Poste à pourvoir en restauration traditionnelle chez Le Petit Bistrot.
+CO-2026-00205;Hôte d'accueil;Le Petit Bistrot;Restauration traditionnelle;Nîmes;30373;CDD;;1669;0;CAP;;emploi@lepetitbistrot.fr;;Poste à pourvoir en restauration traditionnelle chez Le Petit Bistrot.
+CO-2026-00206;Manager de point de vente;BurgerKing France;Restauration rapide;Grenoble;38898;Stage;;2804;;;2026-04-03;emploi@burgerkingfrance.fr;Mutuelle, tickets restaurant;
+CO-2026-00207;Réceptionnaire;Boulangerie Lefèvre;Boulangerie-Pâtisserie;Strasbourg;;Freelance;39;2425;;CAP;2026-04-28;;;Poste à pourvoir en boulangerie-pâtisserie chez Boulangerie Lefèvre.
+CO-2026-00208;Manager de point de vente;FleurExpress;Fleuriste;Nîmes;30360;Freelance;30;2261;59;;;emploi@fleurexpress.fr;Réductions personnel;Poste à pourvoir en fleuriste chez FleurExpress.
+CO-2026-00209;Réceptionnaire;Boulangerie Lefèvre;Boulangerie-Pâtisserie;Dijon;21731;CDD;20;;40;;2026-02-03;emploi@boulangerielefevre.fr;Formation interne;Poste à pourvoir en boulangerie-pâtisserie chez Boulangerie Lefèvre.
+CO-2026-00210;Caissier;BijouxCréation;Bijouterie;Paris;75227;Alternance;39;2308;60;Bac+5;;emploi@bijouxcreation.fr;Pourboires partagés;Poste à pourvoir en bijouterie chez BijouxCréation.
+CO-2026-00211;Caissier;LibrairieMot;Librairie;Dijon;21577;Alternance;35;;32;Bac+8 / Doctorat;2026-03-08;emploi@librairiemot.fr;13ème mois;Poste à pourvoir en librairie chez LibrairieMot.
+CO-2026-00212;Barista;ÉlectroPlus;Électroménager;Saint-Étienne;42310;CDI;39;1499;;Bac+8 / Doctorat;2026-03-03;;Primes mensuelles;
+CO-2026-00213;Barista;FleurExpress;Fleuriste;Dijon;21813;CDI;25;;;Bac+3;2026-04-14;emploi@fleurexpress.fr;13ème mois;
+CO-2026-00214;Conseiller clientèle;Optic Vision;Optique;Lyon;69976;Stage;30;;1;;2026-01-28;emploi@opticvision.fr;;
+CO-2026-00215;Barista;FleurExpress;Fleuriste;Saint-Étienne;42469;Freelance;39;2379;;;2026-04-22;emploi@fleurexpress.fr;;Poste à pourvoir en fleuriste chez FleurExpress.
+CO-2026-00216;Pâtissier;Café des Arts;Café-restaurant;Bordeaux;33161;Freelance;25;1436;;Bac+8 / Doctorat;;emploi@cafedesarts.fr;Mutuelle, tickets restaurant;Poste à pourvoir en café-restaurant chez Café des Arts.
+CO-2026-00217;Responsable de rayon;BioMarket;Distribution alimentaire bio;Le Havre;76534;CDD;25;2089;9;Bac+3;2026-02-09;;Formation interne;Poste à pourvoir en distribution alimentaire bio chez BioMarket.
+CO-2026-00218;Conseiller clientèle;Le Petit Bistrot;Restauration traditionnelle;Nantes;44080;Freelance;;2908;;;2026-03-01;emploi@lepetitbistrot.fr;Pourboires partagés;Poste à pourvoir en restauration traditionnelle chez Le Petit Bistrot.
+CO-2026-00219;Cuisinier;Le Petit Bistrot;Restauration traditionnelle;Nantes;44593;Alternance;39;2533;18;Bac+2;2026-03-07;emploi@lepetitbistrot.fr;Formation interne;Poste à pourvoir en restauration traditionnelle chez Le Petit Bistrot.
+CO-2026-00220;Vendeur en magasin;Café des Arts;Café-restaurant;Rennes;35159;CDD;25;3036;16;;2026-03-22;emploi@cafedesarts.fr;Primes mensuelles;Poste à pourvoir en café-restaurant chez Café des Arts.
+CO-2026-00221;Caissier;Le Petit Bistrot;Restauration traditionnelle;Toulouse;;Intérim;;;43;Bac+3;2026-06-10;emploi@lepetitbistrot.fr;Mutuelle, tickets restaurant;Poste à pourvoir en restauration traditionnelle chez Le Petit Bistrot.
+CO-2026-00222;Serveur;Le Petit Bistrot;Restauration traditionnelle;Angers;49853;CDI;39;;;;2026-03-29;emploi@lepetitbistrot.fr;Formation interne;Poste à pourvoir en restauration traditionnelle chez Le Petit Bistrot.
+CO-2026-00223;Caissier;BioMarket;Distribution alimentaire bio;Rennes;35992;CDD;30;1560;;;;emploi@biomarket.fr;;Poste à pourvoir en distribution alimentaire bio chez BioMarket.
+CO-2026-00224;Serveur;BijouxCréation;Bijouterie;Bordeaux;33322;Alternance;39;2769;0;;;emploi@bijouxcreation.fr;;Poste à pourvoir en bijouterie chez BijouxCréation.
+CO-2026-00225;Manager de point de vente;PharmaSanté;Pharmacie;Grenoble;38217;CDI;25;1614;;Bac+2;;emploi@pharmasante.fr;Réductions personnel;Poste à pourvoir en pharmacie chez PharmaSanté.
+CO-2026-00226;Livreur;Boulangerie Lefèvre;Boulangerie-Pâtisserie;Bordeaux;33878;Stage;30;;40;Bac+5;2026-03-09;emploi@boulangerielefevre.fr;;Poste à pourvoir en boulangerie-pâtisserie chez Boulangerie Lefèvre.
+CO-2026-00227;Vendeur en magasin;Optic Vision;Optique;Saint-Étienne;42072;Alternance;20;1859;10;Bac+3;2026-03-15;;Réductions personnel;Poste à pourvoir en optique chez Optic Vision.
+CO-2026-00228;Préparateur de commandes;Boulangerie Lefèvre;Boulangerie-Pâtisserie;Nîmes;;Stage;35;3011;6;Bac;2026-04-15;;Primes mensuelles;Poste à pourvoir en boulangerie-pâtisserie chez Boulangerie Lefèvre.
+CO-2026-00229;Boulanger;LibrairieMot;Librairie;Villeurbanne;69531;Freelance;30;;4;Bac+3;;emploi@librairiemot.fr;Formation interne;Poste à pourvoir en librairie chez LibrairieMot.
+CO-2026-00230;Pâtissier;BioMarket;Distribution alimentaire bio;Dijon;21587;Freelance;25;;12;CAP;;emploi@biomarket.fr;Pourboires partagés;Poste à pourvoir en distribution alimentaire bio chez BioMarket.
+CO-2026-00231;Pâtissier;ModaStyle;Prêt-à-porter;Marseille;13293;CDI;30;2084;54;Bac+5;;emploi@modastyle.fr;;
+CO-2026-00232;Réceptionnaire;ModaStyle;Prêt-à-porter;Bordeaux;33111;Intérim;20;3076;;Bac+8 / Doctorat;;emploi@modastyle.fr;;Poste à pourvoir en prêt-à-porter chez ModaStyle.
+CO-2026-00233;Serveur;ÉlectroPlus;Électroménager;Strasbourg;67395;Intérim;;2378;41;Bac+3;2026-04-25;;Mutuelle, tickets restaurant;Poste à pourvoir en électroménager chez ÉlectroPlus.
+CO-2026-00234;Démonstrateur produit;BioMarket;Distribution alimentaire bio;Nîmes;30357;Alternance;30;2754;15;Bac+5;;;;Poste à pourvoir en distribution alimentaire bio chez BioMarket.
+CO-2026-00235;Responsable de rayon;Le Petit Bistrot;Restauration traditionnelle;Dijon;21623;Alternance;20;2281;0;Bac+2;;emploi@lepetitbistrot.fr;;Poste à pourvoir en restauration traditionnelle chez Le Petit Bistrot.
+CO-2026-00236;Chef de partie;LibrairieMot;Librairie;Villeurbanne;;Stage;30;2205;19;;;emploi@librairiemot.fr;Pourboires partagés;Poste à pourvoir en librairie chez LibrairieMot.
+CO-2026-00237;Boulanger;BioMarket;Distribution alimentaire bio;Clermont-Ferrand;63243;Intérim;25;;;CAP;2026-05-13;emploi@biomarket.fr;;Poste à pourvoir en distribution alimentaire bio chez BioMarket.
+CO-2026-00238;Caissier;ModaStyle;Prêt-à-porter;Saint-Étienne;42007;Intérim;20;3005;50;;2026-01-17;emploi@modastyle.fr;;
+CO-2026-00239;Manager de point de vente;Optic Vision;Optique;Angers;49142;CDD;20;;43;Bac+8 / Doctorat;;emploi@opticvision.fr;;
+CO-2026-00240;Réceptionnaire;BijouxCréation;Bijouterie;Nîmes;30414;CDD;25;2780;59;;;emploi@bijouxcreation.fr;;Poste à pourvoir en bijouterie chez BijouxCréation.
+CO-2026-00241;Manager de point de vente;ÉlectroPlus;Électroménager;Reims;51429;Freelance;;1658;4;Bac+5;;emploi@electroplus.fr;Primes mensuelles;Poste à pourvoir en électroménager chez ÉlectroPlus.
+CO-2026-00242;Cuisinier;Optic Vision;Optique;Bordeaux;;CDD;35;1936;48;;2026-05-21;emploi@opticvision.fr;Pourboires partagés;Poste à pourvoir en optique chez Optic Vision.
+CO-2026-00243;Manager de point de vente;ModaStyle;Prêt-à-porter;Bordeaux;;Intérim;39;;14;;;emploi@modastyle.fr;;Poste à pourvoir en prêt-à-porter chez ModaStyle.
+CO-2026-00244;Préparateur de commandes;BioMarket;Distribution alimentaire bio;Grenoble;38266;CDD;25;2041;11;;;emploi@biomarket.fr;Réductions personnel;Poste à pourvoir en distribution alimentaire bio chez BioMarket.
+CO-2026-00245;Serveur;PharmaSanté;Pharmacie;Toulouse;31995;CDI;30;3003;14;Bac;2026-05-01;emploi@pharmasante.fr;13ème mois;Poste à pourvoir en pharmacie chez PharmaSanté.
+CO-2026-00246;Responsable de rayon;Optic Vision;Optique;Lyon;69655;Intérim;25;;30;;2026-05-16;emploi@opticvision.fr;;
+CO-2026-00247;Responsable de rayon;Le Petit Bistrot;Restauration traditionnelle;Toulon;83907;Alternance;20;1843;9;;2026-02-19;emploi@lepetitbistrot.fr;;Poste à pourvoir en restauration traditionnelle chez Le Petit Bistrot.
+CO-2026-00248;Chef de partie;BijouxCréation;Bijouterie;Grenoble;38815;Freelance;30;;;Bac+5;2026-05-25;emploi@bijouxcreation.fr;Réductions personnel;Poste à pourvoir en bijouterie chez BijouxCréation.
+CO-2026-00249;Démonstrateur produit;LibrairieMot;Librairie;Grenoble;38223;Alternance;25;2127;;Bac+8 / Doctorat;;emploi@librairiemot.fr;13ème mois;Poste à pourvoir en librairie chez LibrairieMot.
+CO-2026-00250;Démonstrateur produit;LibrairieMot;Librairie;Bordeaux;33760;Intérim;25;2583;10;;;emploi@librairiemot.fr;Formation interne;Poste à pourvoir en librairie chez LibrairieMot.
