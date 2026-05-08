@@ -9,21 +9,21 @@
  * @param {import('zod').ZodSchema} schema
  */
 export function validate(schema) {
-  return (req, res, next) => {
-    const result = schema.safeParse(req.body);
+    return (req, res, next) => {
+        const result = schema.safeParse(req.body);
 
-    if (!result.success) {
-      return res.status(400).json({
-        error: 'Données invalides',
-        details: result.error.issues.map((issue) => ({
-          field:   issue.path.join('.'),
-          message: issue.message,
-        })),
-      });
-    }
+        if (!result.success) {
+            return res.status(400).json({
+                error: 'Données invalides',
+                details: result.error.issues.map((issue) => ({
+                    field: issue.path.join('.'),
+                    message: issue.message,
+                })),
+            });
+        }
 
-    // req.body est maintenant typé + sanitisé par Zod
-    req.body = result.data;
-    next();
-  };
+        // req.body est maintenant typé + sanitisé par Zod
+        req.body = result.data;
+        next();
+    };
 }

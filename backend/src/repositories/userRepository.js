@@ -6,9 +6,9 @@ import { prisma } from '../db/index.js';
  * @returns {Promise<object|null>}
  */
 export async function findByEmail(email) {
-  return await prisma.user.findUnique({
-    where: { email }
-  });
+    return await prisma.user.findUnique({
+        where: { email },
+    });
 }
 
 /**
@@ -17,9 +17,9 @@ export async function findByEmail(email) {
  * @returns {Promise<object|null>}
  */
 export async function findById(id) {
-  return await prisma.user.findUnique({
-    where: { id: parseInt(id) }
-  });
+    return await prisma.user.findUnique({
+        where: { id: parseInt(id) },
+    });
 }
 
 /**
@@ -29,18 +29,18 @@ export async function findById(id) {
  * @returns {Promise<object>} - Utilisateur créé (sans le mot de passe dans l'idéal, mais on suit le schéma)
  */
 export async function createUser(email, hashedPassword) {
-  return await prisma.user.create({
-    data: {
-      email,
-      password: hashedPassword,
-    },
-    select: {
-      id: true,
-      email: true,
-      role: true,
-      created_at: true
-    }
-  });
+    return await prisma.user.create({
+        data: {
+            email,
+            password: hashedPassword,
+        },
+        select: {
+            id: true,
+            email: true,
+            role: true,
+            created_at: true,
+        },
+    });
 }
 
 /**
@@ -49,58 +49,58 @@ export async function createUser(email, hashedPassword) {
  * @returns {Promise<boolean>}
  */
 export async function emailExists(email) {
-  const count = await prisma.user.count({
-    where: { email }
-  });
-  return count > 0;
+    const count = await prisma.user.count({
+        where: { email },
+    });
+    return count > 0;
 }
 
 /**
  * Met à jour les informations de base d'un utilisateur et ses compétences.
  * @param {number} userId
- * @param {object} data - { name, bio, skillNames }
+ * @param {object} data - { firstName, lastName, bio, skills }
  * @returns {Promise<object>}
  */
-export async function updateProfile(userId, { name, bio, skills }) {
-  return await prisma.$transaction(async (tx) => {
-    // 1. Mise à jour du nom et de la bio
-    const user = await tx.user.update({
-      where: { id: userId },
-      data: { name, bio },
-    });
-
-    // 2. Si des compétences sont fournies, on synchronise
-    if (skills) {
-      // On récupère les IDs des skills (création si inexistants)
-      const skillIds = await Promise.all(
-        skills.map(async (name) => {
-          const s = await tx.skill.upsert({
-            where: { name },
-            update: {},
-            create: { name },
-          });
-          return s.id;
-        })
-      );
-
-      // Suppression des anciennes liaisons
-      await tx.userSkill.deleteMany({
-        where: { user_id: userId },
-      });
-
-      // Création des nouvelles liaisons
-      if (skillIds.length > 0) {
-        await tx.userSkill.createMany({
-          data: skillIds.map((sid) => ({
-            user_id: userId,
-            skill_id: sid,
-          })),
+export async function updateProfile(userId, { firstName, lastName, bio, skills }) {
+    return await prisma.$transaction(async (tx) => {
+        // 1. Mise à jour du nom et de la bio
+        const user = await tx.user.update({
+            where: { id: userId },
+            data: { first_name: firstName, last_name: lastName, bio },
         });
-      }
-    }
 
-    return user;
-  });
+        // 2. Si des compétences sont fournies, on synchronise
+        if (skills) {
+            // On récupère les IDs des skills (création si inexistants)
+            const skillIds = await Promise.all(
+                skills.map(async (name) => {
+                    const s = await tx.skill.upsert({
+                        where: { name },
+                        update: {},
+                        create: { name },
+                    });
+                    return s.id;
+                }),
+            );
+
+            // Suppression des anciennes liaisons
+            await tx.userSkill.deleteMany({
+                where: { user_id: userId },
+            });
+
+            // Création des nouvelles liaisons
+            if (skillIds.length > 0) {
+                await tx.userSkill.createMany({
+                    data: skillIds.map((sid) => ({
+                        user_id: userId,
+                        skill_id: sid,
+                    })),
+                });
+            }
+        }
+
+        return user;
+    });
 }
 
 /**
@@ -110,12 +110,8 @@ export async function updateProfile(userId, { name, bio, skills }) {
  * @param {number[]} vector - Tableau de 384 nombres
  */
 export async function updateProfileEmbedding(userId, vector) {
-  const vectorSql = `[${vector.join(',')}]`;
-  return await prisma.$executeRawUnsafe(
-    `UPDATE users SET profile_embedding = $1::vector WHERE id = $2`,
-    vectorSql,
-    userId
-  );
+    const vectorSql = `[${vector.join(',')}]`;
+    return await prisma.$executeRawUnsafe(`UPDATE users SET profile_embedding = $1::vector WHERE id = $2`, vectorSql, userId);
 }
 
 /**
@@ -124,14 +120,14 @@ export async function updateProfileEmbedding(userId, vector) {
  * @returns {Promise<object|null>}
  */
 export async function findByIdWithSkills(id) {
-  return await prisma.user.findUnique({
-    where: { id: parseInt(id) },
-    include: {
-      skills: {
+    return await prisma.user.findUnique({
+        where: { id: parseInt(id) },
         include: {
-          skill: true,
+            skills: {
+                include: {
+                    skill: true,
+                },
+            },
         },
-      },
-    },
-  });
+    });
 }
