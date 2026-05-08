@@ -65,6 +65,7 @@ model Offer {
   source           String?      @db.VarChar(50)
   offer_embedding  Unsupported("vector(384)")?
   is_active        Boolean      @default(true)
+  last_seen_at     DateTime?    @default(now())
   created_at       DateTime     @default(now())
 
   saved_offers     SavedOffer[]

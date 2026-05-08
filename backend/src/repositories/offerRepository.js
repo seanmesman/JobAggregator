@@ -56,7 +56,7 @@ export async function getOffersByScore(profileEmbedding, offset, limit = 50) {
       contract_type,
       salary_max,
       published_at,
-      source_url,
+      source,
       (1 - (offer_embedding <=> ${vectorStr}::vector)) AS score
     FROM offers
     WHERE is_active = true
@@ -76,7 +76,7 @@ export async function getOffersByDate(offset, limit = 50) {
       contract_type,
       salary_max,
       published_at,
-      source_url
+      source
     FROM offers
     WHERE is_active = true
     ORDER BY published_at DESC
@@ -106,7 +106,6 @@ export async function findOfferByIdWithScore(offerId, profileEmbedding) {
       description,
       published_at,
       last_seen_at,
-      source_url,
       source,
       (1 - (offer_embedding <=> ${vectorStr}::vector)) AS score
     FROM offers

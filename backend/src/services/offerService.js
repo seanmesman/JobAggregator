@@ -7,10 +7,9 @@ export async function listOffers(userId, query) {
   const page = query.page ?? 1;
   const offset = (page - 1) * DEFAULT_PAGE_SIZE;
 
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { profile_embedding: true },
-  });
+  const [user] = await prisma.$queryRaw`
+    SELECT profile_embedding FROM users WHERE id = ${userId}
+  `;
 
   const hasEmbedding = Array.isArray(user?.profile_embedding) && user.profile_embedding.length > 0;
 
@@ -28,10 +27,9 @@ export async function listOffers(userId, query) {
 }
 
 export async function getOfferById(userId, offerId) {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { profile_embedding: true },
-  });
+  const [user] = await prisma.$queryRaw`
+    SELECT profile_embedding FROM users WHERE id = ${userId}
+  `;
 
   const hasEmbedding = Array.isArray(user?.profile_embedding) && user.profile_embedding.length > 0;
 

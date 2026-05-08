@@ -10,6 +10,7 @@ const mockOfferRepo = {
 
 const mockDb = {
   prisma: {
+    $queryRaw: jest.fn(),
     user: {
       findUnique: jest.fn(),
     },
@@ -31,7 +32,7 @@ describe('OfferService', () => {
 
   describe('listOffers', () => {
     it('should use score query when profile_embedding exists', async () => {
-      mockDb.prisma.user.findUnique.mockResolvedValue({ profile_embedding: mockProfileEmbedding });
+      mockDb.prisma.$queryRaw.mockResolvedValue([{ profile_embedding: mockProfileEmbedding }]);
       mockOfferRepo.getOffersByScore.mockResolvedValue([{ id: 1, title: 'Dev React', score: 0.92 }]);
       mockOfferRepo.countActiveOffers.mockResolvedValue(1);
 
@@ -47,7 +48,7 @@ describe('OfferService', () => {
     });
 
     it('should use date query when profile_embedding is missing', async () => {
-      mockDb.prisma.user.findUnique.mockResolvedValue({ profile_embedding: null });
+      mockDb.prisma.$queryRaw.mockResolvedValue([]);
       mockOfferRepo.getOffersByDate.mockResolvedValue([{ id: 2, title: 'Dev Node' }]);
       mockOfferRepo.countActiveOffers.mockResolvedValue(5);
 
@@ -65,7 +66,7 @@ describe('OfferService', () => {
 
   describe('getOfferById', () => {
     it('should return score detail when profile_embedding exists', async () => {
-      mockDb.prisma.user.findUnique.mockResolvedValue({ profile_embedding: mockProfileEmbedding });
+      mockDb.prisma.$queryRaw.mockResolvedValue([{ profile_embedding: mockProfileEmbedding }]);
       const offerDetail = { id: 123, title: 'Dev Node', score: 0.85 };
       mockOfferRepo.findOfferByIdWithScore.mockResolvedValue(offerDetail);
 
@@ -76,7 +77,7 @@ describe('OfferService', () => {
     });
 
     it('should return detail without score when profile_embedding is missing', async () => {
-      mockDb.prisma.user.findUnique.mockResolvedValue({ profile_embedding: null });
+      mockDb.prisma.$queryRaw.mockResolvedValue([]);
       const offerDetail = { id: 123, title: 'Dev Node' };
       mockOfferRepo.findOfferById.mockResolvedValue(offerDetail);
 

@@ -14,6 +14,7 @@ const mockOfferRepo = {
 
 const mockDb = {
   prisma: {
+    $queryRaw: jest.fn(),
     user: {
       findUnique: jest.fn(),
     },
@@ -45,7 +46,7 @@ describe('Offer Smoke Tests', () => {
   });
 
   it('should return paginated offers using score when profile_embedding exists', async () => {
-    mockDb.prisma.user.findUnique.mockResolvedValue({ profile_embedding: mockProfileEmbedding });
+    mockDb.prisma.$queryRaw.mockResolvedValue([{ profile_embedding: mockProfileEmbedding }]);
     mockOfferRepo.getOffersByScore.mockResolvedValue([
       { id: 1, title: 'Dev React', company: 'TechCorp', score: 0.92 },
     ]);
@@ -72,7 +73,7 @@ describe('Offer Smoke Tests', () => {
       score: 0.88,
     };
 
-    mockDb.prisma.user.findUnique.mockResolvedValue({ profile_embedding: mockProfileEmbedding });
+    mockDb.prisma.$queryRaw.mockResolvedValue([{ profile_embedding: mockProfileEmbedding }]);
     mockOfferRepo.findOfferByIdWithScore.mockResolvedValue(mockOffer);
 
     const res = await request(app)
