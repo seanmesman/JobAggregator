@@ -1,4 +1,4 @@
-import "dotenv/config";
+import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import pg from 'pg';
@@ -15,9 +15,9 @@ export const prisma = new PrismaClient({ adapter });
  * qui utilise des requêtes SQL brutes.
  */
 export async function query(text, params = []) {
-  // Prisma $queryRawUnsafe retourne directement le tableau de résultats
-  const rows = await prisma.$queryRawUnsafe(text, ...params);
-  return { rows };
+    // Prisma $queryRawUnsafe retourne directement le tableau de résultats
+    const rows = await prisma.$queryRawUnsafe(text, ...params);
+    return { rows };
 }
 
 export default pool;

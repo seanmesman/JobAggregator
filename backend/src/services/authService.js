@@ -12,18 +12,18 @@ const BCRYPT_WORK_FACTOR = 12; // ~300ms sur CPU standard → brute force non re
  * @throws {Error} Si l'email est déjà utilisé
  */
 export async function register(email, password) {
-  const exists = await userRepo.emailExists(email);
-  if (exists) {
-    const err = new Error('Cet email est déjà utilisé');
-    err.statusCode = 409;
-    throw err;
-  }
+    const exists = await userRepo.emailExists(email);
+    if (exists) {
+        const err = new Error('Cet email est déjà utilisé');
+        err.statusCode = 409;
+        throw err;
+    }
 
-  const hashedPassword = await bcrypt.hash(password, BCRYPT_WORK_FACTOR);
-  const user = await userRepo.createUser(email, hashedPassword);
-  const token = generateToken(user);
+    const hashedPassword = await bcrypt.hash(password, BCRYPT_WORK_FACTOR);
+    const user = await userRepo.createUser(email, hashedPassword);
+    const token = generateToken(user);
 
-  return { user, token };
+    return { user, token };
 }
 
 /**
@@ -34,24 +34,24 @@ export async function register(email, password) {
  * @throws {Error} Si les identifiants sont invalides
  */
 export async function login(email, password) {
-  const user = await userRepo.findByEmail(email);
+    const user = await userRepo.findByEmail(email);
 
-  // bcrypt.compare tourne même si user est null pour éviter les timing attacks
-  // (pas de réponse plus rapide quand l'email n'existe pas)
-  const passwordHash = user?.password ?? '$2b$12$invalidhashfortimingprotection000000000000000000000';
-  const isValid = await bcrypt.compare(password, passwordHash);
+    // bcrypt.compare tourne même si user est null pour éviter les timing attacks
+    // (pas de réponse plus rapide quand l'email n'existe pas)
+    const passwordHash = user?.password ?? '$2b$12$invalidhashfortimingprotection000000000000000000000';
+    const isValid = await bcrypt.compare(password, passwordHash);
 
-  if (!user || !isValid) {
-    const err = new Error('Email ou mot de passe incorrect');
-    err.statusCode = 401;
-    throw err;
-  }
+    if (!user || !isValid) {
+        const err = new Error('Email ou mot de passe incorrect');
+        err.statusCode = 401;
+        throw err;
+    }
 
-  const token = generateToken(user);
-  // On ne renvoie pas le hash du mot de passe
-  const { password: _pw, ...safeUser } = user;
+    const token = generateToken(user);
+    // On ne renvoie pas le hash du mot de passe
+    const { password: _pw, ...safeUser } = user;
 
-  return { user: safeUser, token };
+    return { user: safeUser, token };
 }
 
 /**
@@ -60,21 +60,17 @@ export async function login(email, password) {
  * @returns {Promise<object>}
  */
 export async function getMe(userId) {
-  const user = await userRepo.findById(userId);
-  if (!user) {
-    const err = new Error('Utilisateur introuvable');
-    err.statusCode = 404;
-    throw err;
-  }
-  return user;
+    const user = await userRepo.findById(userId);
+    if (!user) {
+        const err = new Error('Utilisateur introuvable');
+        err.statusCode = 404;
+        throw err;
+    }
+    return user;
 }
 
 // --- Helpers privés ---
 
 function generateToken(user) {
-  return jwt.sign(
-    { id: user.id, email: user.email, role: user.role },
-    process.env.JWT_SECRET,
-    { expiresIn: process.env.JWT_EXPIRES_IN }
-  );
+    return jwt.sign({ id: user.id, email: user.email, role: user.role }, process.env.JWT_SECRET, { expiresIn: process.env.JWT_EXPIRES_IN });
 }

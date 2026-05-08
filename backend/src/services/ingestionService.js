@@ -13,54 +13,54 @@ import * as offerRepo from '../repositories/offerRepository.js';
  * @returns {Promise<'inserted'|'updated'|'skipped'|'error'>} - Le résultat du traitement.
  */
 export async function processSingleOffer(raw, knownIds, withEmbedding = true) {
-  const normalized = normalizeOffer(raw);
-  if (!normalized) return 'skipped';
+    const normalized = normalizeOffer(raw);
+    if (!normalized) return 'skipped';
 
-  const isKnown = knownIds.has(normalized.external_id);
+    const isKnown = knownIds.has(normalized.external_id);
 
-  try {
-    let embedding = null;
-    // On ne calcule l'embedding que pour les nouvelles offres
-    if (withEmbedding && !isKnown) {
-      try {
-        embedding = await embed(buildEmbeddingText(normalized, raw));
-      } catch (err) {
-        console.error(`[ingestion] embedding échoué pour ${normalized.external_id}: ${err.message}`);
-      }
+    try {
+        let embedding = null;
+        // On ne calcule l'embedding que pour les nouvelles offres
+        if (withEmbedding && !isKnown) {
+            try {
+                embedding = await embed(buildEmbeddingText(normalized, raw));
+            } catch (err) {
+                console.error(`[ingestion] embedding échoué pour ${normalized.external_id}: ${err.message}`);
+            }
+        }
+
+        await offerRepo.upsertOffer(normalized, embedding);
+
+        if (!isKnown) {
+            knownIds.add(normalized.external_id);
+            return 'inserted';
+        }
+        return 'updated';
+    } catch (err) {
+        console.error(`[ingestion] échec offre ${normalized.external_id}: ${err.message}`);
+        return 'error';
     }
-
-    await offerRepo.upsertOffer(normalized, embedding);
-
-    if (!isKnown) {
-      knownIds.add(normalized.external_id);
-      return 'inserted';
-    }
-    return 'updated';
-  } catch (err) {
-    console.error(`[ingestion] échec offre ${normalized.external_id}: ${err.message}`);
-    return 'error';
-  }
 }
 
 /**
  * Lance une ingestion complète des offres WeLoveDevs.
  */
 export async function runIngestion({ withEmbedding = true, maxPages } = {}) {
-  const startedAt = Date.now();
-  const stats = { total: 0, inserted: 0, updated: 0, skipped: 0, errors: 0 };
+    const startedAt = Date.now();
+    const stats = { total: 0, inserted: 0, updated: 0, skipped: 0, errors: 0 };
 
-  const knownIds = await offerRepo.getKnownExternalIds('welovedevs');
+    const knownIds = await offerRepo.getKnownExternalIds('welovedevs');
 
-  for await (const raw of fetchAllOffers({ maxPages })) {
-    stats.total += 1;
+    for await (const raw of fetchAllOffers({ maxPages })) {
+        stats.total += 1;
 
-    const result = await processSingleOffer(raw, knownIds, withEmbedding);
+        const result = await processSingleOffer(raw, knownIds, withEmbedding);
 
-    if (result === 'inserted') stats.inserted += 1;
-    else if (result === 'updated') stats.updated += 1;
-    else if (result === 'skipped') stats.skipped += 1;
-    else if (result === 'error') stats.errors += 1;
-  }
+        if (result === 'inserted') stats.inserted += 1;
+        else if (result === 'updated') stats.updated += 1;
+        else if (result === 'skipped') stats.skipped += 1;
+        else if (result === 'error') stats.errors += 1;
+    }
 
-  return { ...stats, durationMs: Date.now() - startedAt };
+    return { ...stats, durationMs: Date.now() - startedAt };
 }
