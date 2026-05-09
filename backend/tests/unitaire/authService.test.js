@@ -7,9 +7,9 @@ const mockRepo = {
   findById: jest.fn(),
 };
 
-jest.unstable_mockModule('../../repositories/userRepository.js', () => mockRepo);
+jest.unstable_mockModule('../../src/repositories/userRepository.js', () => mockRepo);
 
-const { register, login, getMe } = await import('../authService.js');
+const { register, login } = await import('../../src/services/authService.js');
 
 // ─── register ───────────────────────────────────────────────────────────────
 describe('register()', () => {
