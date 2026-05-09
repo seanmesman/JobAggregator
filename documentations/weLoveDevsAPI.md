@@ -288,21 +288,22 @@ GET /v1?q=fullstack&size=50&page=1  # Page 2 des offres fullstack
 | `consultiung_company` | Cabinet de conseil (sic — faute de frappe dans l'API) |
 
 
-### Champs retenus pour le stockage (`offers`)
+### Champs retenus pour le stockage (`offers` et tables liées)
 
-| Champ API WeLoveDevs          | Colonne BDD       |
-|-------------------------------|-------------------|
-| `id`                          | `external_id`     |
-| `title`                       | `title`           |
-| `smallCompany.companyName`    | `company`         |
-| `formattedPlaces[0]`          | `location`        |
-| `contractTypes[0]`            | `contract_type`   |
-| `descriptionPreview`          | `description`     |
-| `details.salary.min`          | `salary_min`      |
-| `details.salary.max`          | `salary_max`      |
-| `publishDate / 1000`          | `published_at`    |
-| `"welovedevs"` (fixe)         | `source`          |
-| calculé via `/embed`          | `offer_embedding` |
+| Champ API WeLoveDevs          | Colonne / Table BDD | Traitement / Normalisation |
+|-------------------------------|---------------------|----------------------------|
+| `id`                          | `external_id`       | `String(raw.id)` |
+| `title`                       | `title`             | `truncate(255)` |
+| `smallCompany.companyName`    | `company`           | `truncate(255)` |
+| `formattedPlaces[0]`          | `location`          | `truncate(255)` |
+| `contractTypes[0]`            | `contract_type`     | Mappé en `CDI`, `CDD`, `Freelance`, etc. |
+| `descriptionPreview`          | `description`       | Stocké tel quel |
+| `details.salary.min`          | `salary_min`        | `Int` |
+| `details.salary.max`          | `salary_max`        | `Int` |
+| `skillsList`                  | Table `skills`      | Extraction des `name`, upsert dans `skills` |
+| `publishDate`                 | `published_at`      | `/ 1000` (Microsecondes vers Date JS) |
+| `"welovedevs"` (fixe)         | `source`            | Source de l'offre |
+| calculé via `/embed`          | `offer_embedding`   | Basé sur `title` + `description` + `skills` |
 
 ---
 

@@ -71,6 +71,8 @@ Sans convention d'équipe explicite, Express n'impose aucune structure et le cod
 - Si on change la logique métier → on modifie uniquement les services.
 - Si on change le format de réponse → on modifie uniquement les controllers.
 
+L'utilisation de **Prisma** comme ORM facilite cette séparation en fournissant un client type-safe et en gérant les migrations de manière déclarative.
+
 **Compromis**
 
 NestJS impose cette structure par son système de modules et d'injection de dépendances, mais son modèle TypeScript avec décorateurs est une courbe d'apprentissage disproportionnée au regard du gain. L'architecture en quatre couches remplace l'enforcement du framework par une convention documentée.
@@ -157,10 +159,10 @@ Docker Compose ne gère pas la reprise automatique d'un conteneur planté au-del
 
 | Couche | Décision | Justification principale |
 |---|---|---|
-| Architecture globale | Docker Compose, cinq services | Isolation des responsabilités, persistance via volume nommé |
+| Architecture globale | Docker Compose, quatre services | Isolation des responsabilités, persistance via volume nommé |
 | Frontend | React + Vite | Écosystème le plus large, SSR non nécessaire |
-| Backend | Node.js + Express, architecture quatre couches | Cohérence JS full-stack, structure explicite sans magie de framework |
-| Base de données | PostgreSQL 16 + pgvector | Intégrité relationnelle et similarité vectorielle dans un seul moteur |
+| Backend | Node.js + Express + Prisma, architecture quatre couches | Cohérence JS full-stack, structure explicite, client type-safe |
+| Base de données | PostgreSQL 15 + pgvector | Intégrité relationnelle et similarité vectorielle dans un seul moteur |
 | IA | sentence-transformers (all-MiniLM-L6-v2), microservice Python local | Matching sémantique sans API externe, compatible CPU |
 | Auth | JWT dans cookie httpOnly, bcrypt work factor 12 | Stateless, résistant au XSS, compatible avec le déploiement Docker |
 | CI/CD | GitHub Actions | Gratuit, sans infrastructure à gérer, intégré aux pull requests |

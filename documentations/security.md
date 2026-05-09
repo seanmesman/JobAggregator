@@ -55,7 +55,7 @@ res.cookie('token', result.token, {
 
 **Pourquoi :** Des données non validées passées directement à une requête SQL créent des vulnérabilités d'injection SQL. Des données non validées stockées puis affichées dans le frontend créent des vulnérabilités XSS persistantes.
 
-**Comment :** Chaque route qui accepte un body de requête le fait passer par un middleware `validate(schema)` défini dans `backend/src/middlewares/validate.js` avant d'atteindre le controller. Les schémas sont dans `backend/src/schemas/`. Toutes les requêtes SQL utilisent des paramètres positionnels via le driver `pg` (`WHERE email = $1`), jamais de concaténation de chaîne.
+**Comment :** Chaque route qui accepte un body de requête le fait passer par un middleware `validate(schema)` défini dans `backend/src/middlewares/validate.js` avant d'atteindre le controller. Les schémas sont dans `backend/src/schemas/`. Prisma est utilisé pour les interactions avec la base de données, ce qui offre une protection native contre les injections SQL grâce à l'utilisation de requêtes paramétrées sous-jacentes. Pour les requêtes brutes (utilisées pour la recherche vectorielle), Prisma utilise des templates strings sécurisés (`prisma.$queryRaw`) qui gèrent automatiquement les paramètres positionnels.
 
 ```javascript
 // Middleware de validation — backend/src/middlewares/validate.js
@@ -71,8 +71,11 @@ function validate(schema) {
 // Utilisation sur une route
 router.post('/login', validate(loginSchema), authController.login);
 
-// Requête SQL paramétrée — jamais de concaténation
-const result = await db.query('SELECT * FROM users WHERE email = $1', [email]);
+// Requête Prisma sécurisée — jamais de concaténation
+const user = await prisma.user.findUnique({ where: { email } });
+
+// Requête SQL brute sécurisée via Prisma
+const offers = await prisma.$queryRaw`SELECT * FROM offers WHERE id = ${id}`;
 ```
 
 **Ce qui est protégé :** La base de données contre les injections SQL, et le frontend contre le XSS persistant issu de données malformées stockées.
