@@ -1,4 +1,3 @@
-import type * as React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ScoreBadge } from './ScoreBadge';
 import { BookmarkButton } from './BookmarkButton';

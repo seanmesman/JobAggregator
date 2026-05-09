@@ -1,4 +1,4 @@
-import type * as React from 'react';
+import type { ChangeEvent } from 'react';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Layout } from '../components/Layout';
@@ -48,7 +48,7 @@ export function AdminPage() {
         }
     };
 
-    const handleImportCSV = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const handleImportCSV = async (e: ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
 

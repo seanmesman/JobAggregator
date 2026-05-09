@@ -1,5 +1,3 @@
-import type * as React from 'react';
-
 interface ScoreBadgeProps {
     score: number | null | undefined;
     size?: 'sm' | 'md' | 'lg';

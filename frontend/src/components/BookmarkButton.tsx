@@ -1,9 +1,9 @@
-import type * as React from 'react';
+import type { MouseEvent, CSSProperties } from 'react';
 
 interface BookmarkButtonProps {
     saved: boolean;
-    onClick: (e: React.MouseEvent) => void;
-    style?: React.CSSProperties;
+    onClick: (e: MouseEvent) => void;
+    style?: CSSProperties;
 }
 
 export function BookmarkButton({ saved, onClick, style }: BookmarkButtonProps) {
