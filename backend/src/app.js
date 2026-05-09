@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 
 import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
+import offerRoutes from './routes/offer.routes.js';
 import adminRoutes from './routes/admin.routes.js';
 
 const app = express();
@@ -27,6 +28,7 @@ app.use(cookieParser());
 // ─── Routes ─────────────────────────────────────────────────────────────────
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/offers', offerRoutes);
 app.use('/api/admin', adminRoutes);
 
 // ─── Health check ───────────────────────────────────────────────────────────
