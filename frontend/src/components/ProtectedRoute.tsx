@@ -1,6 +1,6 @@
-import { Navigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
-import type { ReactNode } from "react";
+import { Navigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import type { ReactNode } from 'react';
 
 interface ProtectedRouteProps {
     children: ReactNode;
@@ -12,14 +12,14 @@ export function ProtectedRoute({ children, adminOnly = false }: ProtectedRoutePr
 
     if (isLoading) {
         return (
-            <div className="phone-frame" style={{ display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div className="phone-frame" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <div className="spinner" />
             </div>
         );
     }
 
     if (!user) return <Navigate to="/login" replace />;
-    if (adminOnly && user.role !== "admin") return <Navigate to="/" replace />;
+    if (adminOnly && user.role !== 'admin') return <Navigate to="/" replace />;
 
     return <>{children}</>;
 }

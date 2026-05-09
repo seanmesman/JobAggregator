@@ -25,7 +25,7 @@ export async function getProfile(userId) {
 export async function updateFullProfile(userId, data) {
     // Normalisation des langues (on sait que c'est un tableau grâce à la validation Zod)
     if (Array.isArray(data.languages)) {
-        data.languages = data.languages.map(l => l.split('(')[0].trim()).filter(Boolean);
+        data.languages = data.languages.map((l) => l.split('(')[0].trim()).filter(Boolean);
     }
 
     // 1. Mise à jour des données en base (Nom, Bio, Skills, Languages)

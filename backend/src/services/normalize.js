@@ -93,6 +93,14 @@ export function normalizeCSVOffer(row) {
     const avantages = row.avantages_resume ? row.avantages_resume.trim() : '';
     const descCourte = row.description_courte ? row.description_courte.trim() : '';
 
+    let published_at = new Date();
+    if (row.date_debut) {
+        const d = new Date(row.date_debut);
+        if (!isNaN(d.getTime())) {
+            published_at = d;
+        }
+    }
+
     return {
         external_id: externalId,
         title: truncate(title, 255),
@@ -103,7 +111,7 @@ export function normalizeCSVOffer(row) {
         salary_min: null,
         salary_max: null,
         skills: null,
-        published_at: row.date_debut ? new Date(row.date_debut) : new Date(),
+        published_at,
         source: 'csv-offres',
         is_active: true,
     };
@@ -116,9 +124,7 @@ function extractSalary(raw, key) {
 
 function extractSkills(raw) {
     if (Array.isArray(raw?.skillsList)) {
-        const skills = raw.skillsList
-            .map((s) => s?.name)
-            .filter(Boolean);
+        const skills = raw.skillsList.map((s) => s?.name).filter(Boolean);
         return skills.length > 0 ? skills : null;
     }
     return null;

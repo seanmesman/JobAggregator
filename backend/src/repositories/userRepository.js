@@ -71,9 +71,9 @@ export async function updateProfile(userId, { firstName, lastName, bio, city, la
         // 1. Mise à jour des infos de base
         const user = await tx.user.update({
             where: { id: userId },
-            data: { 
+            data: {
                 firstName,
-                lastName, 
+                lastName,
                 bio,
                 city,
             },

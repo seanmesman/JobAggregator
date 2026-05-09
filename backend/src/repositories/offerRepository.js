@@ -45,11 +45,7 @@ export async function upsertOffer(offer, embedding) {
         // 2. Synchronisation des compétences
         if (offer.skills && Array.isArray(offer.skills)) {
             // Nettoyage et dédoublonage des noms de compétences
-            const uniqueSkillNames = [...new Set(
-                offer.skills
-                    .map(s => s?.trim())
-                    .filter(Boolean)
-            )];
+            const uniqueSkillNames = [...new Set(offer.skills.map((s) => s?.trim()).filter(Boolean))];
 
             const skillIds = await Promise.all(
                 uniqueSkillNames.map(async (name) => {
@@ -87,9 +83,9 @@ export async function getKnownExternalIds(source) {
 }
 export async function getOffersByScore(profileEmbedding, offset, limit = 20, filters = {}) {
     const vectorStr = `[${profileEmbedding.join(',')}]`;
-    
+
     const { whereClause, params } = buildWhereClause(filters, 2, 'o');
-    
+
     let finalWhere = whereClause;
     let finalParams = [...params];
     let currentIdx = 2 + params.length;
@@ -100,12 +96,13 @@ export async function getOffersByScore(profileEmbedding, offset, limit = 20, fil
         finalParams.push(scoreValue);
         currentIdx++;
     }
-    
+
     const allParams = [vectorStr, ...finalParams, limit, offset];
     const limitIdx = allParams.length - 1;
     const offsetIdx = allParams.length;
 
-    return prisma.$queryRawUnsafe(`
+    return prisma.$queryRawUnsafe(
+        `
     SELECT
       o.id, o.title, o.company, o.location, o.contract_type,
       o.salary_max, o.published_at, o.source, o.description,
@@ -119,19 +116,22 @@ export async function getOffersByScore(profileEmbedding, offset, limit = 20, fil
     GROUP BY o.id
     ORDER BY score DESC
     LIMIT $${limitIdx} OFFSET $${offsetIdx}
-  `, ...allParams);
+  `,
+        ...allParams,
+    );
 }
 
 export async function getOffersByDate(offset, limit = 20, filters = {}) {
     // Pour getOffersByDate, il n'y a pas de vecteur, donc on commence les filtres à $1
     const { whereClause, params } = buildWhereClause(filters, 1, 'o');
-    
+
     // Ordre des paramètres : [...filtres, limit, offset]
     const allParams = [...params, limit, offset];
     const limitIdx = allParams.length - 1;
     const offsetIdx = allParams.length;
 
-    return prisma.$queryRawUnsafe(`
+    return prisma.$queryRawUnsafe(
+        `
     SELECT
       o.id, o.title, o.company, o.location, o.contract_type,
       o.salary_max, o.published_at, o.source, o.description,
@@ -143,14 +143,32 @@ export async function getOffersByDate(offset, limit = 20, filters = {}) {
     GROUP BY o.id
     ORDER BY o.published_at DESC
     LIMIT $${limitIdx} OFFSET $${offsetIdx}
-  `, ...allParams);
+  `,
+        ...allParams,
+    );
 }
 
-export async function countActiveOffers(filters = {}) {
+export async function countActiveOffers(filters = {}, profileEmbedding = null) {
     const { whereClause, params } = buildWhereClause(filters, 1, 'o');
-    const result = await prisma.$queryRawUnsafe(`
-    SELECT COUNT(DISTINCT o.id)::int AS total FROM offers o WHERE o.is_active = true ${whereClause}
-  `, ...params);
+
+    let finalWhere = whereClause;
+    let finalParams = [...params];
+    let currentIdx = params.length + 1;
+
+    if (filters.minScore && profileEmbedding) {
+        const vectorStr = `[${profileEmbedding.join(',')}]`;
+        const scoreValue = parseFloat(filters.minScore) / 100;
+        finalWhere += ` AND o.offer_embedding IS NOT NULL AND (1 - (o.offer_embedding <=> $${currentIdx}::vector)) >= $${currentIdx + 1}`;
+        finalParams.push(vectorStr, scoreValue);
+    } else if (filters.minScore) {
+        // Si minScore est présent mais pas l'embedding, on ne peut pas filtrer par score
+        // On pourrait choisir de retourner 0 ou d'ignorer le filtre. Ici on l'ignore (comportement actuel).
+    }
+
+    const result = await prisma.$queryRawUnsafe(
+        `SELECT COUNT(DISTINCT o.id)::int AS total FROM offers o WHERE o.is_active = true ${finalWhere}`,
+        ...finalParams,
+    );
     return Number(result[0].total);
 }
 
@@ -203,7 +221,7 @@ function buildWhereClause(filters, startIdx = 1, alias = '') {
             params.push('%hybride%');
             paramIdx++;
         } else if (filters.workMode === 'Présentiel') {
-            whereClause += ` AND NOT (${prefix}description ILIKE $${paramIdx} OR ${prefix}description ILIKE $${paramIdx + 1})`;
+            whereClause += ` AND (${prefix}description IS NULL OR NOT (${prefix}description ILIKE $${paramIdx} OR ${prefix}description ILIKE $${paramIdx + 1}))`;
             params.push('%remote%', '%télétravail%');
             paramIdx += 2;
         }
@@ -233,20 +251,22 @@ export async function findOfferByIdWithScore(offerId, profileEmbedding) {
 }
 
 export async function findOfferById(offerId) {
-    return prisma.offer.findFirst({
-        where: { id: offerId, is_active: true },
-        include: {
-            skills: {
-                include: {
-                    skill: true
-                }
-            }
-        }
-    }).then(offer => {
-        if (!offer) return null;
-        return {
-            ...offer,
-            skills: offer.skills.map(os => os.skill.name)
-        };
-    });
+    return prisma.offer
+        .findFirst({
+            where: { id: offerId, is_active: true },
+            include: {
+                skills: {
+                    include: {
+                        skill: true,
+                    },
+                },
+            },
+        })
+        .then((offer) => {
+            if (!offer) return null;
+            return {
+                ...offer,
+                skills: offer.skills.map((os) => os.skill.name),
+            };
+        });
 }

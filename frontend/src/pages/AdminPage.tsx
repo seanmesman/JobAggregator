@@ -1,8 +1,9 @@
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { adminApi } from "../services/api";
-import { useAuth } from "../context/AuthContext";
-import type { User, Offer } from "../types";
+import type * as React from 'react';
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { adminApi } from '../services/api';
+import { useAuth } from '../context/AuthContext';
+import type { User, Offer } from '../types';
 
 export function AdminPage() {
     const { user } = useAuth();
@@ -13,18 +14,21 @@ export function AdminPage() {
     const [importing, setImporting] = useState(false);
 
     useEffect(() => {
-        if (user?.role !== "admin") {
-            navigate("/", { replace: true });
+        if (user?.role !== 'admin') {
+            navigate('/', { replace: true });
             return;
         }
         Promise.all([adminApi.getUsers(), adminApi.getOffers()])
-            .then(([u, o]) => { setUsers(u); setOffers(o); })
+            .then(([u, o]) => {
+                setUsers(u);
+                setOffers(o);
+            })
             .catch(console.error)
             .finally(() => setLoading(false));
     }, [user, navigate]);
 
     const toggleRole = async (u: User) => {
-        const newRole = u.role === "admin" ? "user" : "admin";
+        const newRole = u.role === 'admin' ? 'user' : 'admin';
         try {
             const updated = await adminApi.updateUser(u.id, { role: newRole });
             setUsers((prev) => prev.map((usr) => (usr.id === u.id ? updated : usr)));
@@ -34,7 +38,7 @@ export function AdminPage() {
     };
 
     const deleteOffer = async (id: number) => {
-        if (!confirm("Supprimer cette offre ?")) return;
+        if (!confirm('Supprimer cette offre ?')) return;
         try {
             await adminApi.deleteOffer(id);
             setOffers((prev) => prev.filter((o) => o.id !== id));
@@ -59,7 +63,7 @@ export function AdminPage() {
             alert("Erreur lors de l'import CSV");
         } finally {
             setImporting(false);
-            e.target.value = "";
+            e.target.value = '';
         }
     };
 
@@ -67,8 +71,8 @@ export function AdminPage() {
         <div className="phone-frame">
             <div className="page-scroll">
                 <header className="page-header">
-                    <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-                        <button className="back-btn" onClick={() => navigate("/")}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                        <button className="back-btn" onClick={() => navigate('/')}>
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
                                 <path d="M15 18l-6-6 6-6" />
                             </svg>
@@ -105,7 +109,7 @@ export function AdminPage() {
                             <div className="admin-table-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                 <span>Offres d&apos;emploi</span>
                                 <label className="btn-small" style={{ cursor: 'pointer', background: '#00b894', color: '#fff' }}>
-                                    {importing ? "Import..." : "Importer CSV"}
+                                    {importing ? 'Import...' : 'Importer CSV'}
                                     <input type="file" accept=".csv" onChange={handleImportCSV} style={{ display: 'none' }} disabled={importing} />
                                 </label>
                             </div>
@@ -120,11 +124,7 @@ export function AdminPage() {
                                             <strong>{o.company}</strong> — {o.title}
                                             <div style={{ fontSize: '10px', color: '#888' }}>Source: {o.source}</div>
                                         </div>
-                                        <button
-                                            className="btn-small"
-                                            style={{ background: "var(--red-bg)", color: "var(--red-text)" }}
-                                            onClick={() => deleteOffer(o.id)}
-                                        >
+                                        <button className="btn-small" style={{ background: 'var(--red-bg)', color: 'var(--red-text)' }} onClick={() => deleteOffer(o.id)}>
                                             Supprimer
                                         </button>
                                     </div>
@@ -138,13 +138,11 @@ export function AdminPage() {
                             </div>
                             {users.map((u) => (
                                 <div key={u.id} className="admin-row">
-                                    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                                         <div className="admin-row-label">
                                             {u.firstName} {u.lastName}
                                         </div>
-                                        <span className={`role-badge ${u.role === "admin" ? "role-admin" : "role-user"}`}>
-                                            {u.role.toUpperCase()}
-                                        </span>
+                                        <span className={`role-badge ${u.role === 'admin' ? 'role-admin' : 'role-user'}`}>{u.role.toUpperCase()}</span>
                                     </div>
                                     <button className="btn-small" onClick={() => toggleRole(u)}>
                                         Changer rôle

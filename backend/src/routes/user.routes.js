@@ -13,18 +13,11 @@ const router = Router();
 
 // GET /api/users
 // Récupère le profil de l'utilisateur connecté
-router.get('/', 
-  requireAuth, 
-  userController.getProfile
-);
+router.get('/', requireAuth, userController.getProfile);
 
 // PUT /api/users
 // Met à jour les infos et l'embedding
 // Validation Zod -> Auth -> Controller
-router.put('/', 
-  requireAuth, 
-  validate(updateProfileSchema), 
-  userController.updateProfile
-);
+router.put('/', requireAuth, validate(updateProfileSchema), userController.updateProfile);
 
 export default router;

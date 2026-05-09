@@ -1,25 +1,14 @@
-import {
-    createContext,
-    useContext,
-    useState,
-    useEffect,
-    useCallback,
-    type ReactNode,
-} from "react";
-import { authApi, profileApi } from "../services/api";
-import type { User, UserProfile } from "../types";
+import type * as React from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
+import { authApi, profileApi } from '../services/api';
+import type { User, UserProfile } from '../types';
 
 interface AuthContextType {
     user: User | null;
     profile: UserProfile | null;
     isLoading: boolean;
     login: (email: string, password: string) => Promise<void>;
-    register: (
-        firstName: string,
-        lastName: string,
-        email: string,
-        password: string
-    ) => Promise<void>;
+    register: (firstName: string, lastName: string, email: string, password: string) => Promise<void>;
     logout: () => void;
     updateProfile: (data: Partial<UserProfile>) => Promise<void>;
     refreshProfile: () => Promise<void>;
@@ -28,10 +17,10 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | null>(null);
 
 const DEFAULT_PROFILE: UserProfile = {
-    bio: "",
+    bio: '',
     skills: [],
     languages: [],
-    city: "",
+    city: '',
 };
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -64,12 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setProfile(p);
     };
 
-    const register = async (
-        firstName: string,
-        lastName: string,
-        email: string,
-        password: string
-    ) => {
+    const register = async (firstName: string, lastName: string, email: string, password: string) => {
         const data = await authApi.register(firstName, lastName, email, password);
         setUser(data.user);
         setProfile(DEFAULT_PROFILE);
@@ -114,6 +98,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 export function useAuth() {
     const ctx = useContext(AuthContext);
-    if (!ctx) throw new Error("useAuth must be inside AuthProvider");
+    if (!ctx) throw new Error('useAuth must be inside AuthProvider');
     return ctx;
 }
