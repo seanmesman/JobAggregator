@@ -7,9 +7,9 @@ export async function upsertOffer(offer, embedding) {
     await prisma.$executeRawUnsafe(
         `INSERT INTO offers (
       external_id, title, company, location, contract_type,
-      description, salary_min, salary_max, published_at,
+      description, salary_min, salary_max, skills, published_at,
       source, offer_embedding, is_active
-    ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::vector,$12)
+    ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12::vector,$13)
     ON CONFLICT (external_id) DO UPDATE SET
       title           = EXCLUDED.title,
       company         = EXCLUDED.company,
@@ -18,6 +18,7 @@ export async function upsertOffer(offer, embedding) {
       description     = EXCLUDED.description,
       salary_min      = EXCLUDED.salary_min,
       salary_max      = EXCLUDED.salary_max,
+      skills          = EXCLUDED.skills,
       published_at    = EXCLUDED.published_at,
       is_active       = EXCLUDED.is_active,
       offer_embedding = COALESCE(EXCLUDED.offer_embedding, offers.offer_embedding)`,
@@ -29,6 +30,7 @@ export async function upsertOffer(offer, embedding) {
         offer.description,
         offer.salary_min,
         offer.salary_max,
+        offer.skills,
         offer.published_at,
         offer.source,
         vectorLiteral,
@@ -76,6 +78,7 @@ export async function findOffers({ contractType, location, salaryMin, salaryMax,
                 contract_type: true,
                 salary_min: true,
                 salary_max: true,
+                skills: true,
                 published_at: true,
                 source: true,
                 is_active: true,
@@ -122,7 +125,7 @@ export async function findSimilarOffers(embedding, limit = 10, excludeId = null)
     return prisma.$queryRawUnsafe(
         `
     SELECT id, external_id, title, company, location, contract_type,
-           salary_min, salary_max, published_at, source,
+           salary_min, salary_max, skills, published_at, source,
            offer_embedding <=> $1::vector AS distance
     FROM offers
     WHERE is_active = true AND offer_embedding IS NOT NULL ${excludeClause}

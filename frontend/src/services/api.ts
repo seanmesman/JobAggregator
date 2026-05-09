@@ -1,9 +1,10 @@
 import axios from "axios";
-import type { AuthResponse, User, UserProfile, Job } from "../types";
+import type { AuthResponse, User, UserProfile, Offer } from "../types";
 
 const API = axios.create({
     baseURL: import.meta.env.VITE_API_URL || "http://localhost:3000",
     headers: { "Content-Type": "application/json" },
+    withCredentials: true,
 });
 
 const PYTHON_API = axios.create({
@@ -11,19 +12,12 @@ const PYTHON_API = axios.create({
     headers: { "Content-Type": "application/json" },
 });
 
-// Attach JWT on every request
-API.interceptors.request.use((config) => {
-    const token = localStorage.getItem("token");
-    if (token) config.headers.Authorization = `Bearer ${token}`;
-    return config;
-});
-
-// Redirect to login on 401
+// Redirect to login on 401 (except for the initial "me" check)
 API.interceptors.response.use(
     (res) => res,
     (err) => {
-        if (err.response?.status === 401) {
-            localStorage.removeItem("token");
+        const isAuthCheck = err.config?.url?.endsWith("/api/auth/me");
+        if (err.response?.status === 401 && !isAuthCheck) {
             window.location.href = "/login";
         }
         return Promise.reject(err);
@@ -50,7 +44,9 @@ export const authApi = {
             password,
         }).then((r) => r.data),
 
-    me: () => API.get<User>("/api/auth/me").then((r) => r.data),
+    me: () => API.get<{ user: User }>("/api/auth/me").then((r) => r.data),
+
+    logout: () => API.post("/api/auth/logout").then((r) => r.data),
 };
 
 // ─── Profile ─────────────────────────────────────────────
@@ -61,24 +57,24 @@ export const profileApi = {
         API.put<UserProfile>("/api/users/profile", profile).then((r) => r.data),
 };
 
-// ─── Jobs ─────────────────────────────────────────────────
-export const jobsApi = {
+// ─── Offers ───────────────────────────────────────────────
+export const offersApi = {
     getAll: (page = 1, limit = 20) =>
-        API.get<{ jobs: Job[]; total: number }>("/api/jobs", {
+        API.get<{ offers: Offer[]; total: number }>("/api/offers", {
             params: { page, limit },
         }).then((r) => r.data),
 
-    getById: (id: string) =>
-        API.get<Job>(`/api/jobs/${id}`).then((r) => r.data),
+    getById: (id: number) =>
+        API.get<Offer>(`/api/offers/${id}`).then((r) => r.data),
 
     getSaved: () =>
-        API.get<Job[]>("/api/jobs/saved").then((r) => r.data),
+        API.get<Offer[]>("/api/offers/saved").then((r) => r.data),
 
-    saveJob: (jobId: string) =>
-        API.post(`/api/jobs/${jobId}/save`).then((r) => r.data),
+    saveOffer: (offerId: number) =>
+        API.post(`/api/offers/${offerId}/save`).then((r) => r.data),
 
-    unsaveJob: (jobId: string) =>
-        API.delete(`/api/jobs/${jobId}/save`).then((r) => r.data),
+    unsaveOffer: (offerId: number) =>
+        API.delete(`/api/offers/${offerId}/save`).then((r) => r.data),
 };
 
 // ─── Admin ────────────────────────────────────────────────
@@ -92,11 +88,19 @@ export const adminApi = {
     deleteUser: (id: number) =>
         API.delete(`/api/admin/users/${id}`).then((r) => r.data),
 
-    getJobs: () =>
-        API.get<Job[]>("/api/admin/jobs").then((r) => r.data),
+    getOffers: () =>
+        API.get<Offer[]>("/api/admin/offers").then((r) => r.data),
 
-    deleteJob: (id: string) =>
-        API.delete(`/api/admin/jobs/${id}`).then((r) => r.data),
+    deleteOffer: (id: number) =>
+        API.delete(`/api/admin/offers/${id}`).then((r) => r.data),
+
+    importCSV: (file: File) => {
+        const formData = new FormData();
+        formData.append("file", file);
+        return API.post("/api/admin/offers/import-csv", formData, {
+            headers: { "Content-Type": "multipart/form-data" },
+        }).then((r) => r.data);
+    },
 };
 
 // ─── Scoring (Python microservice) ───────────────────────

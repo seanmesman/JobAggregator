@@ -2,22 +2,23 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { adminApi } from "../services/api";
 import { useAuth } from "../context/AuthContext";
-import type { User, Job } from "../types";
+import type { User, Offer } from "../types";
 
 export function AdminPage() {
     const { user } = useAuth();
     const navigate = useNavigate();
     const [users, setUsers] = useState<User[]>([]);
-    const [jobs, setJobs] = useState<Job[]>([]);
+    const [offers, setOffers] = useState<Offer[]>([]);
     const [loading, setLoading] = useState(true);
+    const [importing, setImporting] = useState(false);
 
     useEffect(() => {
         if (user?.role !== "admin") {
             navigate("/", { replace: true });
             return;
         }
-        Promise.all([adminApi.getUsers(), adminApi.getJobs()])
-            .then(([u, j]) => { setUsers(u); setJobs(j); })
+        Promise.all([adminApi.getUsers(), adminApi.getOffers()])
+            .then(([u, o]) => { setUsers(u); setOffers(o); })
             .catch(console.error)
             .finally(() => setLoading(false));
     }, [user, navigate]);
@@ -32,20 +33,39 @@ export function AdminPage() {
         }
     };
 
-    const deleteJob = async (id: string) => {
+    const deleteOffer = async (id: number) => {
         if (!confirm("Supprimer cette offre ?")) return;
         try {
-            await adminApi.deleteJob(id);
-            setJobs((prev) => prev.filter((j) => j.id !== id));
+            await adminApi.deleteOffer(id);
+            setOffers((prev) => prev.filter((o) => o.id !== id));
         } catch (err) {
             console.error(err);
+        }
+    };
+
+    const handleImportCSV = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        setImporting(true);
+        try {
+            const res = await adminApi.importCSV(file);
+            alert(`Import réussi : ${res.inserted} insérées, ${res.updated} mises à jour.`);
+            // Recharger les offres
+            const updatedOffers = await adminApi.getOffers();
+            setOffers(updatedOffers);
+        } catch (err) {
+            console.error(err);
+            alert("Erreur lors de l'import CSV");
+        } finally {
+            setImporting(false);
+            e.target.value = "";
         }
     };
 
     return (
         <div className="phone-frame">
             <div className="page-scroll">
-                {/* Fixed Header using your .page-header class */}
                 <header className="page-header">
                     <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
                         <button className="back-btn" onClick={() => navigate("/")}>
@@ -64,11 +84,10 @@ export function AdminPage() {
                     <div className="spinner" />
                 ) : (
                     <>
-                        {/* Stats Row using .admin-stats-row */}
                         <div className="admin-stats-row">
                             <div className="admin-stat-card">
                                 <div>
-                                    <div className="admin-stat-num">{jobs.length}</div>
+                                    <div className="admin-stat-num">{offers.length}</div>
                                     <div className="section-label">Offres actives</div>
                                 </div>
                                 <span className="admin-stat-label">Total</span>
@@ -82,25 +101,29 @@ export function AdminPage() {
                             </div>
                         </div>
 
-                        {/* Jobs Table Container */}
                         <div className="admin-table">
-                            <div className="admin-table-header">
+                            <div className="admin-table-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                 <span>Offres d'emploi</span>
+                                <label className="btn-small" style={{ cursor: 'pointer', background: '#00b894', color: '#fff' }}>
+                                    {importing ? "Import..." : "Importer CSV"}
+                                    <input type="file" accept=".csv" onChange={handleImportCSV} style={{ display: 'none' }} disabled={importing} />
+                                </label>
                             </div>
-                            {jobs.length === 0 ? (
+                            {offers.length === 0 ? (
                                 <div className="empty-state">
                                     <p className="empty-sub">Aucune offre disponible</p>
                                 </div>
                             ) : (
-                                jobs.map((j) => (
-                                    <div key={j.id} className="admin-row">
+                                offers.map((o) => (
+                                    <div key={o.id} className="admin-row">
                                         <div className="admin-row-label">
-                                            <strong>{j.company.name}</strong> — {j.title}
+                                            <strong>{o.company}</strong> — {o.title}
+                                            <div style={{ fontSize: '10px', color: '#888' }}>Source: {o.source}</div>
                                         </div>
                                         <button
                                             className="btn-small"
                                             style={{ background: "var(--red-bg)", color: "var(--red-text)" }}
-                                            onClick={() => deleteJob(j.id)}
+                                            onClick={() => deleteOffer(o.id)}
                                         >
                                             Supprimer
                                         </button>
@@ -109,7 +132,6 @@ export function AdminPage() {
                             )}
                         </div>
 
-                        {/* Users Table Container */}
                         <div className="admin-table">
                             <div className="admin-table-header">
                                 <span>Contrôle des utilisateurs</span>

@@ -53,7 +53,8 @@ describe('Profile Smoke Test', () => {
   const testUser = {
     email: 'test@example.com',
     password: 'Password123!',
-    name: 'Test User'
+    firstName: 'Test',
+    lastName: 'User'
   };
 
   test('Full Profile Flow: Register -> GET Profile -> PUT Profile -> GET Profile', async () => {
@@ -62,8 +63,9 @@ describe('Profile Smoke Test', () => {
       .post('/api/auth/register')
       .send(testUser);
     
-    expect([201, 400]).toContain(regRes.status);
+    expect([201, 400, 409]).toContain(regRes.status);
     const cookie = regRes.headers['set-cookie'];
+    expect(cookie).toBeDefined();
 
     // 2. Récupération du profil (Initial)
     const getRes = await request(app)
@@ -74,7 +76,8 @@ describe('Profile Smoke Test', () => {
 
     // 3. Mise à jour du profil
     const updateData = {
-      name: 'Lilian Développeur',
+      firstName: 'Lilian',
+      lastName: 'Développeur',
       bio: 'Développeur Fullstack passionné par Node.js et l\'IA.',
       skills: ['Node.js', 'React', 'PostgreSQL', 'Python']
     };

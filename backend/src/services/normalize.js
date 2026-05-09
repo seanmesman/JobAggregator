@@ -2,12 +2,6 @@
 
 /**
  * Transforme une offre brute issue de l'API WeLoveDevs au format de la table `offers`.
- *
- * Fonction PURE — pas d'I/O, pas d'effet de bord. Couverte par tests unitaires.
- * Voir docs/weLoveDevsAPI.md §8 pour le mapping de référence.
- *
- * @param {object} raw - Objet `offer` retourné par l'API
- * @returns {object|null} - Offre normalisée prête à insérer, ou null si inexploitable
  */
 export function normalizeOffer(raw) {
     if (!raw || typeof raw !== 'object') return null;
@@ -27,6 +21,7 @@ export function normalizeOffer(raw) {
         description: raw.descriptionPreview ?? null,
         salary_min: extractSalary(raw, 'min'),
         salary_max: extractSalary(raw, 'max'),
+        skills: extractSkills(raw),
         published_at: microsToDate(raw.publishDate),
         source: 'welovedevs',
         is_active: true,
@@ -35,7 +30,6 @@ export function normalizeOffer(raw) {
 
 /**
  * Construit le texte qui servira au calcul de l'embedding sémantique.
- * Concatène titre + description + compétences pour maximiser le signal.
  */
 export function buildEmbeddingText(normalized, raw) {
     const parts = [normalized.title];
@@ -44,12 +38,15 @@ export function buildEmbeddingText(normalized, raw) {
         parts.push(normalized.description);
     }
 
-    if (Array.isArray(raw?.skillsList)) {
-        const skills = raw.skillsList
-            .map((s) => s?.name)
-            .filter(Boolean)
-            .join(', ');
-        if (skills) parts.push(`Compétences : ${skills}`);
+    if (normalized.skills) {
+        try {
+            const skillsArray = JSON.parse(normalized.skills);
+            if (Array.isArray(skillsArray) && skillsArray.length > 0) {
+                parts.push(`Compétences : ${skillsArray.join(', ')}`);
+            }
+        } catch (e) {
+            // Pas de skills valides
+        }
     }
 
     return parts.join('\n').trim();
@@ -86,9 +83,18 @@ function extractSalary(raw, key) {
     return Number.isFinite(value) ? value : null;
 }
 
+function extractSkills(raw) {
+    if (Array.isArray(raw?.skillsList)) {
+        const skills = raw.skillsList
+            .map((s) => s?.name)
+            .filter(Boolean);
+        return skills.length > 0 ? JSON.stringify(skills) : null;
+    }
+    return null;
+}
+
 /**
- * WeLoveDevs renvoie ses timestamps en MICROSECONDES (pas millisecondes).
- * Cf. docs/weLoveDevsAPI.md §5 — diviser par 1000 pour obtenir un timestamp JS.
+ * WeLoveDevs renvoie ses timestamps en MICROSECONDES.
  */
 function microsToDate(microsTimestamp) {
     if (!Number.isFinite(microsTimestamp)) return null;

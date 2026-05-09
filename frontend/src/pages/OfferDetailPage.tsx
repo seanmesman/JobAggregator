@@ -3,28 +3,28 @@ import { useParams, useNavigate } from "react-router-dom";
 import { Layout } from "../components/Layout";
 import { ScoreBadge } from "../components/ScoreBadge";
 import { BookmarkButton } from "../components/BookmarkButton";
-import { jobsApi } from "../services/api";
+import { offersApi } from "../services/api";
 import { computeScore } from "../services/scoring";
 import { useAuth } from "../context/AuthContext";
-import type { Job } from "../types";
+import type { Offer } from "../types";
 
-export function JobDetailPage() {
+export function OfferDetailPage() {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
     const { profile } = useAuth();
-    const [job, setJob] = useState<Job | null>(null);
+    const [offer, setOffer] = useState<Offer | null>(null);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         if (!id) return;
         (async () => {
             try {
-                const data = await jobsApi.getById(id);
+                const data = await offersApi.getById(parseInt(id));
                 if (profile && profile.skills.length > 0) {
-                    const score = await computeScore(profile, data);
-                    setJob({ ...data, score });
+                    const score = await computeScore(profile, data as any);
+                    setOffer({ ...data, score });
                 } else {
-                    setJob(data);
+                    setOffer(data);
                 }
             } catch (err) { console.error(err); }
             finally { setLoading(false); }
@@ -32,11 +32,11 @@ export function JobDetailPage() {
     }, [id, profile]);
 
     const toggleSave = async () => {
-        if (!job) return;
+        if (!offer) return;
         try {
-            if (job.saved) await jobsApi.unsaveJob(job.id);
-            else await jobsApi.saveJob(job.id);
-            setJob((j) => j ? { ...j, saved: !j.saved } : j);
+            if (offer.saved) await offersApi.unsaveOffer(offer.id);
+            else await offersApi.saveOffer(offer.id);
+            setOffer((o) => o ? { ...o, saved: !o.saved } : o);
         } catch (err) { console.error(err); }
     };
 
@@ -51,7 +51,7 @@ export function JobDetailPage() {
         );
     }
 
-    if (!job) {
+    if (!offer) {
         return (
             <Layout>
                 <div className="empty-state">
@@ -64,6 +64,19 @@ export function JobDetailPage() {
         );
     }
 
+    const formatSalary = () => {
+        if (offer.source === 'csv-offres' && offer.salary_max) {
+            return `${offer.salary_max}€ net/mois`;
+        }
+        if (offer.salary_min && offer.salary_max) {
+            return `${offer.salary_min}-${offer.salary_max}k€/an`;
+        }
+        if (offer.salary_max) {
+            return `${offer.salary_max}k€/an`;
+        }
+        return "Salaire non précisé";
+    };
+
     return (
         <Layout>
             {/* Back + title row */}
@@ -75,7 +88,7 @@ export function JobDetailPage() {
                 </button>
                 <div style={{ fontSize: 18, fontWeight: 700, color: "#000" }}>Détail de l'offre</div>
                 <div style={{ flex: 1 }} />
-                <BookmarkButton saved={job.saved ?? false} onClick={toggleSave} />
+                <BookmarkButton saved={offer.saved ?? false} onClick={toggleSave} />
             </div>
 
             {/* Two-column layout on desktop, stacked on mobile */}
@@ -85,64 +98,61 @@ export function JobDetailPage() {
                     {/* Company header */}
                     <div style={{ padding: "24px 24px 20px", display: "flex", gap: 16, alignItems: "flex-start", borderBottom: "1px solid #f0f0f0" }}>
                         <div className="company-logo" style={{ width: 56, height: 56, borderRadius: 16, fontSize: 18, flexShrink: 0 }}>
-                            {job.company.name.slice(0, 2).toUpperCase()}
+                            {offer.company.slice(0, 2).toUpperCase()}
                         </div>
                         <div style={{ flex: 1 }}>
-                            <div style={{ fontSize: 22, fontWeight: 800, color: "#000", letterSpacing: -0.5 }}>{job.title}</div>
-                            <div style={{ fontSize: 15, color: "#555", fontWeight: 600, marginTop: 3 }}>{job.company.name}</div>
-                            <div style={{ fontSize: 13, color: "#888", marginTop: 3 }}>{job.location} · {job.contractType}</div>
+                            <div style={{ fontSize: 22, fontWeight: 800, color: "#000", letterSpacing: -0.5 }}>{offer.title}</div>
+                            <div style={{ fontSize: 15, color: "#555", fontWeight: 600, marginTop: 3 }}>{offer.company}</div>
+                            <div style={{ fontSize: 13, color: "#888", marginTop: 3 }}>{offer.location} · {offer.contract_type}</div>
+                            <div style={{ fontSize: 11, color: "#aaa", marginTop: 5 }}>Source: {offer.source}</div>
                         </div>
-                        {job.score !== undefined && <ScoreBadge score={job.score} size="lg" />}
+                        {offer.score !== undefined && <ScoreBadge score={offer.score} size="lg" />}
                     </div>
 
                     {/* Description */}
                     <div style={{ padding: "20px 24px", borderBottom: "1px solid #f0f0f0" }}>
                         <div style={{ fontSize: 14, fontWeight: 700, color: "#000", marginBottom: 10 }}>Description</div>
-                        <p style={{ fontSize: 14, color: "#555", lineHeight: 1.8 }}>{job.description}</p>
+                        <p style={{ fontSize: 14, color: "#555", lineHeight: 1.8, whiteSpace: 'pre-line' }}>{offer.description}</p>
                     </div>
 
                     {/* Skills */}
-                    <div style={{ padding: "20px 24px" }}>
-                        <div style={{ fontSize: 14, fontWeight: 700, color: "#000", marginBottom: 12 }}>Compétences requises</div>
-                        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                            {job.skills.map((s) => <span key={s} className="skill-chip">{s}</span>)}
+                    {offer.skills && offer.skills.length > 0 && (
+                        <div style={{ padding: "20px 24px" }}>
+                            <div style={{ fontSize: 14, fontWeight: 700, color: "#000", marginBottom: 12 }}>Compétences requises</div>
+                            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                                {offer.skills.map((s) => <span key={s} className="skill-chip">{s}</span>)}
+                            </div>
                         </div>
-                    </div>
+                    )}
                 </div>
 
                 {/* Sidebar */}
                 <div className="detail-sidebar">
-                    {job.score !== undefined && (
+                    {offer.score !== undefined && (
                         <div style={{ marginBottom: 20, textAlign: "center" }}>
-                            <ScoreBadge score={job.score} size="lg" />
+                            <ScoreBadge score={offer.score} size="lg" />
                             <div style={{ fontSize: 12, color: "#888", marginTop: 8 }}>Compatibilité avec votre profil</div>
                         </div>
                     )}
 
-                    {job.salary && (
-                        <div style={{ marginBottom: 20 }}>
-                            <div style={{ fontSize: 13, color: "#888", marginBottom: 4 }}>Salaire</div>
-                            <div style={{ fontSize: 20, fontWeight: 800, color: "#000" }}>{job.salary}</div>
-                        </div>
-                    )}
+                    <div style={{ marginBottom: 20 }}>
+                        <div style={{ fontSize: 13, color: "#888", marginBottom: 4 }}>Salaire</div>
+                        <div style={{ fontSize: 20, fontWeight: 800, color: "#000" }}>{formatSalary()}</div>
+                    </div>
 
                     <div style={{ marginBottom: 16 }}>
                         <div style={{ fontSize: 13, color: "#888", marginBottom: 4 }}>Contrat</div>
-                        <span className="tag tag-contract">{job.contractType}</span>
+                        <span className="tag tag-contract">{offer.contract_type}</span>
                     </div>
 
                     <div style={{ marginBottom: 24 }}>
                         <div style={{ fontSize: 13, color: "#888", marginBottom: 4 }}>Localisation</div>
-                        <div style={{ fontSize: 14, fontWeight: 600, color: "#000" }}>{job.location}</div>
+                        <div style={{ fontSize: 14, fontWeight: 600, color: "#000" }}>{offer.location}</div>
                     </div>
-
-                    <a href={job.url} target="_blank" rel="noopener noreferrer">
-                        <button className="btn-pill">Postuler →</button>
-                    </a>
 
                     <div style={{ marginTop: 12 }}>
                         <BookmarkButton
-                            saved={job.saved ?? false}
+                            saved={offer.saved ?? false}
                             onClick={toggleSave}
                             style={{ width: "100%", justifyContent: "center", gap: 8, border: "1.5px solid #e0e0e0", borderRadius: 50, padding: "10px 0", fontFamily: "inherit", fontSize: 14, fontWeight: 600, color: "#555" }}
                         />

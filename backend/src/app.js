@@ -15,7 +15,7 @@ app.use(helmet());
 // CORS strict : uniquement le frontend autorisé, avec cookies
 app.use(
     cors({
-        origin: process.env.FRONTEND_URL,
+        origin: 'http://localhost:5173',
         credentials: true, // obligatoire pour transmettre les cookies httpOnly
     }),
 );

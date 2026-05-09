@@ -12,7 +12,6 @@ import type { User, UserProfile } from "../types";
 interface AuthContextType {
     user: User | null;
     profile: UserProfile | null;
-    token: string | null;
     isLoading: boolean;
     login: (email: string, password: string) => Promise<void>;
     register: (
@@ -31,49 +30,34 @@ const AuthContext = createContext<AuthContextType | null>(null);
 const DEFAULT_PROFILE: UserProfile = {
     skills: [],
     languages: [],
-    workModes: [],
-    contracts: [],
     city: "",
-    salaryMin: 35,
-    salaryMax: 60,
 };
 
 export function AuthProvider({ children }: { children: ReactNode }) {
     const [user, setUser] = useState<User | null>(null);
     const [profile, setProfile] = useState<UserProfile | null>(null);
-    const [token, setToken] = useState<string | null>(
-        () => localStorage.getItem("token")
-    );
     const [isLoading, setIsLoading] = useState(true);
 
     const fetchMe = useCallback(async () => {
         try {
-            const me = await authApi.me();
-            setUser(me);
+            const meRes = await authApi.me();
+            setUser(meRes.user);
             const p = await profileApi.get().catch(() => DEFAULT_PROFILE);
             setProfile(p);
         } catch {
             setUser(null);
             setProfile(null);
-            localStorage.removeItem("token");
-            setToken(null);
         } finally {
             setIsLoading(false);
         }
     }, []);
 
     useEffect(() => {
-        if (token) {
-            fetchMe();
-        } else {
-            setIsLoading(false);
-        }
-    }, [token, fetchMe]);
+        fetchMe();
+    }, [fetchMe]);
 
     const login = async (email: string, password: string) => {
         const data = await authApi.login(email, password);
-        localStorage.setItem("token", data.token);
-        setToken(data.token);
         setUser(data.user);
         const p = await profileApi.get().catch(() => DEFAULT_PROFILE);
         setProfile(p);
@@ -86,17 +70,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         password: string
     ) => {
         const data = await authApi.register(firstName, lastName, email, password);
-        localStorage.setItem("token", data.token);
-        setToken(data.token);
         setUser(data.user);
         setProfile(DEFAULT_PROFILE);
     };
 
-    const logout = () => {
-        localStorage.removeItem("token");
-        setToken(null);
-        setUser(null);
-        setProfile(null);
+    const logout = async () => {
+        try {
+            await authApi.logout();
+        } finally {
+            setUser(null);
+            setProfile(null);
+        }
     };
 
     const updateProfile = async (data: Partial<UserProfile>) => {
@@ -114,7 +98,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             value={{
                 user,
                 profile,
-                token,
                 isLoading,
                 login,
                 register,

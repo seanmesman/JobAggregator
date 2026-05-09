@@ -1,21 +1,21 @@
 import { useState, useEffect } from "react";
 import { Layout } from "../components/Layout";
-import { JobCard } from "../components/JobCard";
-import { jobsApi } from "../services/api";
-import type { Job } from "../types";
+import { OfferCard } from "../components/OfferCard";
+import { offersApi } from "../services/api";
+import type { Offer } from "../types";
 
 export function SavedPage() {
-    const [jobs, setJobs] = useState<Job[]>([]);
+    const [offers, setOffers] = useState<Offer[]>([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        jobsApi.getSaved().then(setJobs).catch(console.error).finally(() => setLoading(false));
+        offersApi.getSaved().then(setOffers).catch(console.error).finally(() => setLoading(false));
     }, []);
 
-    const toggleSave = async (id: string) => {
+    const toggleSave = async (id: number) => {
         try {
-            await jobsApi.unsaveJob(id);
-            setJobs((prev) => prev.filter((j) => j.id !== id));
+            await offersApi.unsaveOffer(id);
+            setOffers((prev) => prev.filter((o) => o.id !== id));
         } catch (err) { console.error(err); }
     };
 
@@ -25,7 +25,7 @@ export function SavedPage() {
                 <div>
                     <div className="page-title">Sauvegardées</div>
                     <div className="page-subtitle">
-                        {loading ? "Chargement..." : `${jobs.length} offre${jobs.length > 1 ? "s" : ""}`}
+                        {loading ? "Chargement..." : `${offers.length} offre${offers.length > 1 ? "s" : ""}`}
                     </div>
                 </div>
             </div>
@@ -34,7 +34,7 @@ export function SavedPage() {
                 <div className="loading-state">
                     {[1, 2, 3, 4].map((i) => <div key={i} className="skeleton-card" />)}
                 </div>
-            ) : jobs.length === 0 ? (
+            ) : offers.length === 0 ? (
                 <div className="empty-state">
                     <div className="empty-icon">🔖</div>
                     <div className="empty-title">Aucune offre sauvegardée</div>
@@ -42,8 +42,8 @@ export function SavedPage() {
                 </div>
             ) : (
                 <div className="jobs-grid">
-                    {jobs.map((job) => (
-                        <JobCard key={job.id} job={{ ...job, saved: true }} onToggleSave={toggleSave} />
+                    {offers.map((offer) => (
+                        <OfferCard key={offer.id} offer={{ ...offer, saved: true }} onToggleSave={toggleSave} />
                     ))}
                 </div>
             )}

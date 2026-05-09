@@ -8,10 +8,12 @@ const BCRYPT_WORK_FACTOR = 12; // ~300ms sur CPU standard → brute force non re
  * Inscrit un nouvel utilisateur.
  * @param {string} email
  * @param {string} password - Mot de passe brut (sera haché ici)
+ * @param {string} firstName
+ * @param {string} lastName
  * @returns {Promise<{ user: object, token: string }>}
  * @throws {Error} Si l'email est déjà utilisé
  */
-export async function register(email, password) {
+export async function register(email, password, firstName, lastName) {
     const exists = await userRepo.emailExists(email);
     if (exists) {
         const err = new Error('Cet email est déjà utilisé');
@@ -20,7 +22,7 @@ export async function register(email, password) {
     }
 
     const hashedPassword = await bcrypt.hash(password, BCRYPT_WORK_FACTOR);
-    const user = await userRepo.createUser(email, hashedPassword);
+    const user = await userRepo.createUser(email, hashedPassword, firstName, lastName);
     const token = generateToken(user);
 
     return { user, token };

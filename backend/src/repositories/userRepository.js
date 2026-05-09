@@ -25,18 +25,24 @@ export async function findById(id) {
 /**
  * Crée un nouvel utilisateur.
  * @param {string} email
- * @param {string} hashedPassword - Hash bcrypt, jamais le mot de passe brut
- * @returns {Promise<object>} - Utilisateur créé (sans le mot de passe dans l'idéal, mais on suit le schéma)
+ * @param {string} hashedPassword - Hash bcrypt
+ * @param {string} firstName
+ * @param {string} lastName
+ * @returns {Promise<object>}
  */
-export async function createUser(email, hashedPassword) {
+export async function createUser(email, hashedPassword, firstName, lastName) {
     return await prisma.user.create({
         data: {
             email,
             password: hashedPassword,
+            firstName,
+            lastName,
         },
         select: {
             id: true,
             email: true,
+            firstName: true,
+            lastName: true,
             role: true,
             created_at: true,
         },
@@ -54,23 +60,30 @@ export async function emailExists(email) {
     });
     return count > 0;
 }
-
 /**
  * Met à jour les informations de base d'un utilisateur et ses compétences.
  * @param {number} userId
- * @param {object} data - { firstName, lastName, bio, skills }
+ * @param {object} data - { firstName, lastName, bio, city, languages, skills }
  * @returns {Promise<object>}
  */
-export async function updateProfile(userId, { firstName, lastName, bio, skills }) {
+export async function updateProfile(userId, { firstName, lastName, bio, city, languages, skills }) {
     return await prisma.$transaction(async (tx) => {
-        // 1. Mise à jour du nom et de la bio
+        // 1. Mise à jour des infos de base
         const user = await tx.user.update({
             where: { id: userId },
-            data: { first_name: firstName, last_name: lastName, bio },
+            data: { 
+                firstName, // Prisma utilise camelCase si mappé dans schema
+                lastName, 
+                bio,
+                city,
+                languages
+            },
         });
 
         // 2. Si des compétences sont fournies, on synchronise
         if (skills) {
+            // ... (le reste reste identique)
+
             // On récupère les IDs des skills (création si inexistants)
             const skillIds = await Promise.all(
                 skills.map(async (name) => {
@@ -116,8 +129,6 @@ export async function updateProfileEmbedding(userId, vector) {
 
 /**
  * Récupère un utilisateur avec ses compétences liées.
- * @param {number} id
- * @returns {Promise<object|null>}
  */
 export async function findByIdWithSkills(id) {
     return await prisma.user.findUnique({

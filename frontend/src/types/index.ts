@@ -7,33 +7,30 @@ export interface User {
 }
 
 export interface UserProfile {
+    bio: string;
     skills: string[];
-    languages: { lang: string; level: string }[];
-    workModes: string[];
-    contracts: string[];
+    languages: string[];
     city: string;
-    salaryMin: number;
-    salaryMax: number;
 }
 
-export interface Job {
-    id: string;
+export interface Offer {
+    id: number;
+    external_id: string;
     title: string;
-    company: { name: string; logo?: string };
+    company: string;
     location: string;
-    contractType: string;
+    contract_type: string;
     description: string;
-    skills: string[];
-    remote?: string;
-    salary?: string;
-    url: string;
-    publishedAt?: string;
+    skills?: string[]; // Optionnel car absent de certaines sources
+    salary_min?: number;
+    salary_max?: number;
+    source: string;
+    published_at?: string;
     score?: number;
     saved?: boolean;
 }
 
 export interface AuthResponse {
-    token: string;
     user: User;
 }
 

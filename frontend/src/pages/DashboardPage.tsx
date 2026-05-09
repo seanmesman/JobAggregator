@@ -1,10 +1,10 @@
 import { useState, useEffect, useCallback } from "react";
 import { Layout } from "../components/Layout";
-import { JobCard } from "../components/JobCard";
-import { jobsApi } from "../services/api";
+import { OfferCard } from "../components/OfferCard";
+import { offersApi } from "../services/api";
 import { scoreJobs } from "../services/scoring";
 import { useAuth } from "../context/AuthContext";
-import type { Job } from "../types";
+import type { Offer } from "../types";
 
 const SCORE_FILTERS = [
     { label: "Tous", val: 0 },
@@ -13,36 +13,42 @@ const SCORE_FILTERS = [
     { label: ">85%", val: 85 },
 ];
 
+const WORK_MODES = ["Présentiel", "Hybride", "Full Remote"];
+const CONTRACT_TYPES = ["CDI", "CDD", "Freelance", "Alternance", "Stage"];
+
 export function DashboardPage() {
     const { profile } = useAuth();
-    const [jobs, setJobs] = useState<Job[]>([]);
+    const [offers, setOffers] = useState<Offer[]>([]);
     const [loading, setLoading] = useState(true);
     const [scoring, setScoring] = useState(false);
     const [progress, setProgress] = useState(0);
     const [scoreFilter, setScoreFilter] = useState(0);
     const [search, setSearch] = useState("");
+    const [sourceFilter, setSourceFilter] = useState<string>("all");
+    const [contractFilter, setContractFilter] = useState<string>("all");
+    const [workModeFilter, setWorkModeFilter] = useState<string>("all");
     const [showToast, setShowToast] = useState(false);
     const [page, setPage] = useState(1);
     const [hasMore, setHasMore] = useState(true);
 
-    const loadJobs = useCallback(async () => {
+    const loadOffers = useCallback(async () => {
         setLoading(true);
         try {
-            const data = await jobsApi.getAll(1, 20);
-            setHasMore(data.jobs.length < data.total);
+            const data = await offersApi.getAll(1, 20);
+            setHasMore(data.offers.length < data.total);
             if (profile && profile.skills.length > 0) {
                 setScoring(true);
-                const scored = await scoreJobs(profile, data.jobs, (done, total) =>
+                const scored = await scoreJobs(profile, data.offers as any, (done, total) =>
                     setProgress(Math.round((done / total) * 100))
                 );
-                setJobs(scored);
+                setOffers(scored);
                 setScoring(false);
-                if (scored.some((j) => (j.score ?? 0) >= 90)) {
+                if (scored.some((o) => (o.score ?? 0) >= 90)) {
                     setShowToast(true);
                     setTimeout(() => setShowToast(false), 4000);
                 }
             } else {
-                setJobs(data.jobs);
+                setOffers(data.offers);
             }
         } catch (err) {
             console.error(err);
@@ -51,38 +57,47 @@ export function DashboardPage() {
         }
     }, [profile]);
 
-    useEffect(() => { loadJobs(); }, [loadJobs]);
+    useEffect(() => { loadOffers(); }, [loadOffers]);
 
     const loadMore = async () => {
         const next = page + 1;
-        const data = await jobsApi.getAll(next, 20);
+        const data = await offersApi.getAll(next, 20);
         setPage(next);
         setHasMore((next * 20) < data.total);
         if (profile && profile.skills.length > 0) {
-            const scored = await scoreJobs(profile, data.jobs);
-            setJobs((prev) => [...prev, ...scored].sort((a, b) => (b.score ?? 0) - (a.score ?? 0)));
+            const scored = await scoreJobs(profile, data.offers as any);
+            setOffers((prev) => [...prev, ...scored].sort((a, b) => (b.score ?? 0) - (a.score ?? 0)));
         } else {
-            setJobs((prev) => [...prev, ...data.jobs]);
+            setOffers((prev) => [...prev, ...data.offers]);
         }
     };
 
-    const toggleSave = async (id: string) => {
-        const job = jobs.find((j) => j.id === id);
-        if (!job) return;
+    const toggleSave = async (id: number) => {
+        const offer = offers.find((o) => o.id === id);
+        if (!offer) return;
         try {
-            if (job.saved) await jobsApi.unsaveJob(id);
-            else await jobsApi.saveJob(id);
-            setJobs((prev) => prev.map((j) => (j.id === id ? { ...j, saved: !j.saved } : j)));
+            if (offer.saved) await offersApi.unsaveOffer(id);
+            else await offersApi.saveOffer(id);
+            setOffers((prev) => prev.map((o) => (o.id === id ? { ...o, saved: !o.saved } : o)));
         } catch (err) { console.error(err); }
     };
 
-    const filtered = jobs.filter((j) => {
-        const matchScore = (j.score ?? 0) >= scoreFilter;
+    const filtered = offers.filter((o) => {
+        const matchScore = (o.score ?? 0) >= scoreFilter;
+        const matchSource = sourceFilter === "all" || o.source === sourceFilter;
+        const matchContract = contractFilter === "all" || (o.contract_type && o.contract_type.toLowerCase().includes(contractFilter.toLowerCase()));
+        
+        // Work mode filtering (simple keyword match in description for now since it's not a field)
+        const matchWorkMode = workModeFilter === "all" || 
+            (workModeFilter === "Full Remote" && o.description.toLowerCase().includes("remote")) ||
+            (workModeFilter === "Hybride" && o.description.toLowerCase().includes("hybride")) ||
+            (workModeFilter === "Présentiel" && !o.description.toLowerCase().includes("remote"));
+
         const matchSearch = search === "" ||
-            j.title.toLowerCase().includes(search.toLowerCase()) ||
-            j.company.name.toLowerCase().includes(search.toLowerCase()) ||
-            j.skills.some((s) => s.toLowerCase().includes(search.toLowerCase()));
-        return matchScore && matchSearch;
+            o.title.toLowerCase().includes(search.toLowerCase()) ||
+            o.company.toLowerCase().includes(search.toLowerCase()) ||
+            (o.skills && o.skills.some((s) => s.toLowerCase().includes(search.toLowerCase())));
+        return matchScore && matchSource && matchContract && matchWorkMode && matchSearch;
     });
 
     return (
@@ -104,12 +119,6 @@ export function DashboardPage() {
                         {scoring ? `Analyse IA en cours... ${progress}%` : `${filtered.length} offre${filtered.length > 1 ? "s" : ""} correspondent à votre profil`}
                     </div>
                 </div>
-                <button className="icon-btn" onClick={() => { setShowToast(true); setTimeout(() => setShowToast(false), 4000); }} aria-label="Notifications">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round">
-                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-                    </svg>
-                </button>
             </div>
 
             <div className="search-bar">
@@ -119,12 +128,31 @@ export function DashboardPage() {
                 <input className="search-input" placeholder="Rechercher un poste, technologie..." value={search} onChange={(e) => setSearch(e.target.value)} />
             </div>
 
-            <div className="filter-row">
-                {SCORE_FILTERS.map((f) => (
-                    <button key={f.val} className={`filter-chip ${scoreFilter === f.val ? "active" : ""}`} onClick={() => setScoreFilter(f.val)}>
-                        {f.label}
-                    </button>
-                ))}
+            <div className="filter-row" style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', gap: 8 }}>
+                    {SCORE_FILTERS.map((f) => (
+                        <button key={f.val} className={`filter-chip ${scoreFilter === f.val ? "active" : ""}`} onClick={() => setScoreFilter(f.val)}>
+                            {f.label}
+                        </button>
+                    ))}
+                </div>
+                <div style={{ borderLeft: '1px solid #eee', height: 24, margin: '0 8px' }} />
+                
+                <select className="filter-chip" value={sourceFilter} onChange={(e) => setSourceFilter(e.target.value)}>
+                    <option value="all">Sources</option>
+                    <option value="welovedevs">WeLoveDevs</option>
+                    <option value="csv-offres">CSV Offres</option>
+                </select>
+
+                <select className="filter-chip" value={contractFilter} onChange={(e) => setContractFilter(e.target.value)}>
+                    <option value="all">Contrat</option>
+                    {CONTRACT_TYPES.map(c => <option key={c} value={c}>{c}</option>)}
+                </select>
+
+                <select className="filter-chip" value={workModeFilter} onChange={(e) => setWorkModeFilter(e.target.value)}>
+                    <option value="all">Mode de travail</option>
+                    {WORK_MODES.map(m => <option key={m} value={m}>{m}</option>)}
+                </select>
             </div>
 
             {scoring && (
@@ -149,8 +177,8 @@ export function DashboardPage() {
             ) : (
                 <>
                     <div className="jobs-grid">
-                        {filtered.map((job) => (
-                            <JobCard key={job.id} job={job} onToggleSave={toggleSave} />
+                        {filtered.map((offer) => (
+                            <OfferCard key={offer.id} offer={offer} onToggleSave={toggleSave} />
                         ))}
                     </div>
                     {hasMore && (

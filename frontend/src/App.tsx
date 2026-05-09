@@ -6,7 +6,7 @@ import { RegisterPage } from "./pages/RegisterPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { SavedPage } from "./pages/SavedPage";
 import { ProfilePage } from "./pages/ProfilePage";
-import { JobDetailPage } from "./pages/JobDetailPage";
+import { OfferDetailPage } from "./pages/OfferDetailPage";
 import { AdminPage } from "./pages/AdminPage";
 
 export default function App() {
@@ -28,10 +28,10 @@ export default function App() {
             }
           />
           <Route
-            path="/jobs/:id"
+            path="/offers/:id"
             element={
               <ProtectedRoute>
-                <JobDetailPage />
+                <OfferDetailPage />
               </ProtectedRoute>
             }
           />

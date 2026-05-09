@@ -78,9 +78,10 @@ export async function importOffersCSV(req, res) {
                     location: location || null,
                     contract_type: contractType || null,
                     description: description || null,
-                    // On place la valeur unique du salaire dans salary_max (convention)
+                    // On place la valeur unique du salaire dans salary_max (convention pour net mensuel)
                     salary_min: null,
                     salary_max: salary,
+                    skills: null, // Pas de skills sur le CSV
                     published_at: publishedAt,
                     source,
                     is_active: true,

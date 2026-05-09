@@ -39,7 +39,7 @@ describe('Auth Smoke Test', () => {
     // 1. Inscription
     const regRes = await request(app)
       .post('/api/auth/register')
-      .send(testUser);
+      .send({ ...testUser, firstName: 'Test', lastName: 'User' });
     
     expect(regRes.status).toBe(201);
     
