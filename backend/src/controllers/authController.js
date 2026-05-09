@@ -27,10 +27,15 @@ const LOGIN_COOKIE_OPTIONS = {
 export async function register(req, res) {
     try {
         const { email, password, firstName, lastName } = req.body;
-        const { user, token } = await authService.register(email, password, firstName, lastName);
+        const { _user, token } = await authService.register(email, password, firstName, lastName);
 
         res.cookie('token', token, LOGIN_COOKIE_OPTIONS);
-...
+    } catch (err) {
+        const status = err.statusCode ?? 500;
+        return res.status(status).json({ error: err.message });
+    }
+}
+
 /**
  * POST /api/auth/login
  * Body : { email, password }
@@ -38,10 +43,15 @@ export async function register(req, res) {
 export async function login(req, res) {
     try {
         const { email, password } = req.body;
-        const { user, token } = await authService.login(email, password);
+        const { _user, token } = await authService.login(email, password);
 
         res.cookie('token', token, LOGIN_COOKIE_OPTIONS);
-...
+    } catch (err) {
+        const status = err.statusCode ?? 500;
+        return res.status(status).json({ error: err.message });
+    }
+}
+
 /**
  * POST /api/auth/logout
  */
