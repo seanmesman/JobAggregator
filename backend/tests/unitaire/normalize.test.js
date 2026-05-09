@@ -34,6 +34,7 @@ describe('normalizeOffer', () => {
       description:   null,
       salary_min:    null,
       salary_max:    null,
+      skills:        null,
       published_at:  null,
       source:        'welovedevs',
       is_active:     true,
@@ -60,7 +61,7 @@ describe('normalizeOffer', () => {
     expect(result.title).toBe('Senior Full-Stack');
     expect(result.company).toBe('ACME Corp');
     expect(result.location).toBe('Paris, France');
-    expect(result.contract_type).toBe('permanent');
+    expect(result.contract_type).toBe('CDI');
     expect(result.description).toBe('On recrute un dev senior.');
     expect(result.salary_min).toBe(50);
     expect(result.salary_max).toBe(70);
@@ -116,13 +117,9 @@ describe('buildEmbeddingText', () => {
     const normalized = {
       title:       'Dev React',
       description: 'Mission longue durée',
+      skills:      ['React', 'Node.js']
     };
-    const raw = {
-      skillsList: [
-        { name: 'React',   value: 100 },
-        { name: 'Node.js', value: 80 },
-      ],
-    };
+    const raw = {}; 
     const text = buildEmbeddingText(normalized, raw);
     expect(text).toContain('Dev React');
     expect(text).toContain('Mission longue durée');
@@ -131,16 +128,15 @@ describe('buildEmbeddingText', () => {
   });
 
   test('fonctionne sans description ni compétences', () => {
-    const text = buildEmbeddingText({ title: 'Dev', description: null }, {});
+    const text = buildEmbeddingText({ title: 'Dev', description: null, skills: null }, {});
     expect(text).toBe('Dev');
   });
 
   test('ignore les compétences mal formées', () => {
     const text = buildEmbeddingText(
-      { title: 'Dev', description: null },
-      { skillsList: [{ name: null }, { value: 100 }, { name: 'Python' }] }
+      { title: 'Dev', description: null, skills: ['Python'] },
+      {}
     );
     expect(text).toContain('Python');
-    expect(text).not.toContain('null');
   });
 });

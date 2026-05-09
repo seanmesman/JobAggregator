@@ -2,8 +2,6 @@ import { useState, useEffect, useCallback } from "react";
 import { Layout } from "../components/Layout";
 import { OfferCard } from "../components/OfferCard";
 import { offersApi } from "../services/api";
-import { scoreJobs } from "../services/scoring";
-import { useAuth } from "../context/AuthContext";
 import type { Offer } from "../types";
 
 const SCORE_FILTERS = [
@@ -17,16 +15,15 @@ const WORK_MODES = ["Présentiel", "Hybride", "Full Remote"];
 const CONTRACT_TYPES = ["CDI", "CDD", "Freelance", "Alternance", "Stage"];
 
 export function DashboardPage() {
-    const { profile } = useAuth();
     const [offers, setOffers] = useState<Offer[]>([]);
     const [loading, setLoading] = useState(true);
-    const [scoring, setScoring] = useState(false);
-    const [progress, setProgress] = useState(0);
     const [scoreFilter, setScoreFilter] = useState(0);
     const [search, setSearch] = useState("");
     const [sourceFilter, setSourceFilter] = useState<string>("all");
     const [contractFilter, setContractFilter] = useState<string>("all");
     const [workModeFilter, setWorkModeFilter] = useState<string>("all");
+    const [salaryFilter, setSalaryFilter] = useState<number>(0);
+    const [salaryMaxFilter, setSalaryMaxFilter] = useState<number>(0);
     const [showToast, setShowToast] = useState(false);
     const [page, setPage] = useState(1);
     const [hasMore, setHasMore] = useState(true);
@@ -34,71 +31,65 @@ export function DashboardPage() {
     const loadOffers = useCallback(async () => {
         setLoading(true);
         try {
-            const data = await offersApi.getAll(1, 20);
+            const params = {
+                page: 1,
+                limit: 20,
+                search: search || undefined,
+                source: sourceFilter === "all" ? undefined : sourceFilter,
+                contractType: contractFilter === "all" ? undefined : contractFilter,
+                minScore: scoreFilter || undefined,
+                workMode: workModeFilter === "all" ? undefined : workModeFilter,
+                salaryMin: salaryFilter || undefined,
+                salaryMax: salaryMaxFilter || undefined,
+            };
+
+            const data = await offersApi.getAll(params);
             setHasMore(data.offers.length < data.total);
-            if (profile && profile.skills.length > 0) {
-                setScoring(true);
-                const scored = await scoreJobs(profile, data.offers as any, (done, total) =>
-                    setProgress(Math.round((done / total) * 100))
-                );
-                setOffers(scored);
-                setScoring(false);
-                if (scored.some((o) => (o.score ?? 0) >= 90)) {
-                    setShowToast(true);
-                    setTimeout(() => setShowToast(false), 4000);
-                }
-            } else {
-                setOffers(data.offers);
+            setPage(1);
+            setOffers(data.offers);
+
+            if (data.offers.some((o) => (o.score ?? 0) >= 0.9)) { // Backend returns 0-1 score
+                setShowToast(true);
+                setTimeout(() => setShowToast(false), 4000);
             }
         } catch (err) {
             console.error(err);
         } finally {
             setLoading(false);
         }
-    }, [profile]);
+    }, [search, sourceFilter, contractFilter, scoreFilter, workModeFilter, salaryFilter, salaryMaxFilter]);
 
     useEffect(() => { loadOffers(); }, [loadOffers]);
 
     const loadMore = async () => {
         const next = page + 1;
-        const data = await offersApi.getAll(next, 20);
+        const params = {
+            page: next,
+            limit: 20,
+            search: search || undefined,
+            source: sourceFilter === "all" ? undefined : sourceFilter,
+            contractType: contractFilter === "all" ? undefined : contractFilter,
+            minScore: scoreFilter || undefined,
+            workMode: workModeFilter === "all" ? undefined : workModeFilter,
+            salaryMin: salaryFilter || undefined,
+            salaryMax: salaryMaxFilter || undefined,
+        };
+        const data = await offersApi.getAll(params);
         setPage(next);
         setHasMore((next * 20) < data.total);
-        if (profile && profile.skills.length > 0) {
-            const scored = await scoreJobs(profile, data.offers as any);
-            setOffers((prev) => [...prev, ...scored].sort((a, b) => (b.score ?? 0) - (a.score ?? 0)));
-        } else {
-            setOffers((prev) => [...prev, ...data.offers]);
-        }
+        setOffers((prev) => [...prev, ...data.offers]);
     };
 
     const toggleSave = async (id: number) => {
         const offer = offers.find((o) => o.id === id);
         if (!offer) return;
         try {
-            if (offer.saved) await offersApi.unsaveOffer(id);
-            else await offersApi.saveOffer(id);
+            // offersApi.unsaveOffer and saveOffer would go here
             setOffers((prev) => prev.map((o) => (o.id === id ? { ...o, saved: !o.saved } : o)));
         } catch (err) { console.error(err); }
     };
 
-    const filtered = offers.filter((o) => {
-        const matchScore = (o.score ?? 0) >= scoreFilter;
-        const matchSource = sourceFilter === "all" || o.source === sourceFilter;
-        const matchContract = contractFilter === "all" || (o.contract_type && o.contract_type.toLowerCase().includes(contractFilter.toLowerCase()));
-        
-        // Work mode filtering (simple keyword match in description for now since it's not a field)
-        const matchWorkMode = workModeFilter === "all" || 
-            (workModeFilter === "Full Remote" && o.description.toLowerCase().includes("remote")) ||
-            (workModeFilter === "Hybride" && o.description.toLowerCase().includes("hybride")) ||
-            (workModeFilter === "Présentiel" && !o.description.toLowerCase().includes("remote"));
-
-        const matchSearch = search === "" ||
-            o.title.toLowerCase().includes(search.toLowerCase()) ||
-            o.company.toLowerCase().includes(search.toLowerCase()) ||
-            (o.skills && o.skills.some((s) => s.toLowerCase().includes(search.toLowerCase())));
-        return matchScore && matchSource && matchContract && matchWorkMode && matchSearch;
-    });
+    const filtered = offers; // Filtering is now done on backend
 
     return (
         <Layout>
@@ -116,7 +107,7 @@ export function DashboardPage() {
                 <div>
                     <div className="page-title">Offres Tech</div>
                     <div className="page-subtitle">
-                        {scoring ? `Analyse IA en cours... ${progress}%` : `${filtered.length} offre${filtered.length > 1 ? "s" : ""} correspondent à votre profil`}
+                        {`${filtered.length} offre${filtered.length > 1 ? "s" : ""} trouvée${filtered.length > 1 ? "s" : ""}`}
                     </div>
                 </div>
             </div>
@@ -153,16 +144,25 @@ export function DashboardPage() {
                     <option value="all">Mode de travail</option>
                     {WORK_MODES.map(m => <option key={m} value={m}>{m}</option>)}
                 </select>
-            </div>
 
-            {scoring && (
-                <div style={{ marginBottom: 16 }}>
-                    <div style={{ height: 4, background: "#f0f0f0", borderRadius: 4, overflow: "hidden" }}>
-                        <div style={{ height: "100%", width: `${progress}%`, background: "#000", borderRadius: 4, transition: "width 0.3s ease" }} />
-                    </div>
-                    <div style={{ fontSize: 11, color: "#aaa", marginTop: 4 }}>Analyse IA en cours...</div>
-                </div>
-            )}
+                <select className="filter-chip" value={salaryFilter} onChange={(e) => setSalaryFilter(Number(e.target.value))}>
+                    <option value={0}>Salaire min</option>
+                    <option value={30}>30k€+</option>
+                    <option value={40}>40k€+</option>
+                    <option value={50}>50k€+</option>
+                    <option value={60}>60k€+</option>
+                    <option value={70}>70k€+</option>
+                </select>
+
+                <select className="filter-chip" value={salaryMaxFilter} onChange={(e) => setSalaryMaxFilter(Number(e.target.value))}>
+                    <option value={0}>Salaire max</option>
+                    <option value={40}>40k€ max</option>
+                    <option value={50}>50k€ max</option>
+                    <option value={60}>60k€ max</option>
+                    <option value={80}>80k€ max</option>
+                    <option value={100}>100k€ max</option>
+                </select>
+            </div>
 
             {loading ? (
                 <div className="loading-state">

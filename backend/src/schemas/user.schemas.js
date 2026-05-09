@@ -10,7 +10,7 @@ export const updateProfileSchema = z.object({
 
     bio: z.string().max(1000, 'La bio ne doit pas dépasser 1000 caractères').optional(),
     city: z.string().max(255).optional(),
-    languages: z.string().optional(), // On accepte une chaîne (ex: JSON string ou CSV)
+    languages: z.array(z.string().min(1).max(50)).max(10, 'Maximum 10 langues autorisées').optional(),
 
     // On attend une liste de noms de compétences (ex: ["React", "Node.js"])
     skills: z.array(z.string().min(1).max(50)).max(20, 'Maximum 20 compétences autorisées').optional(),

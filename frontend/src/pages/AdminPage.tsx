@@ -103,7 +103,7 @@ export function AdminPage() {
 
                         <div className="admin-table">
                             <div className="admin-table-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                <span>Offres d'emploi</span>
+                                <span>Offres d&apos;emploi</span>
                                 <label className="btn-small" style={{ cursor: 'pointer', background: '#00b894', color: '#fff' }}>
                                     {importing ? "Import..." : "Importer CSV"}
                                     <input type="file" accept=".csv" onChange={handleImportCSV} style={{ display: 'none' }} disabled={importing} />

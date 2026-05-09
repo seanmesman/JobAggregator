@@ -11,7 +11,7 @@ interface OfferCardProps {
 export function OfferCard({ offer, onToggleSave }: OfferCardProps) {
     const navigate = useNavigate();
 
-    const logoText = offer.company.slice(0, 2).toUpperCase();
+    const logoText = (offer.company || "??").slice(0, 2).toUpperCase();
 
     const formatSalary = () => {
         if (offer.source === 'csv-offres' && offer.salary_max) {

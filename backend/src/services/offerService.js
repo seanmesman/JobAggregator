@@ -1,0 +1,62 @@
+import * as offerRepo from '../repositories/offerRepository.js';
+import { prisma } from '../db/index.js';
+
+/**
+ * Helper to safely parse vector embedding strings.
+ */
+function parseEmbedding(embeddingStr) {
+    if (!embeddingStr) return null;
+    if (typeof embeddingStr === 'string') {
+        try {
+            return JSON.parse(embeddingStr.trim());
+        } catch (e) {
+            console.error('[OfferService] Erreur parsing embedding string:', e);
+            return null;
+        }
+    }
+    if (Array.isArray(embeddingStr)) {
+        return embeddingStr;
+    }
+    return null;
+}
+
+export async function listOffers(userId, query) {
+  const page = query.page ?? 1;
+  const limit = query.limit ?? 20;
+  const offset = (page - 1) * limit;
+
+  // Récupérer l'embedding du profil utilisateur
+  const result = await prisma.$queryRaw`
+    SELECT profile_embedding::text as profile_embedding FROM users WHERE id = ${userId}
+  `;
+  const user = result[0];
+
+  const profileEmbedding = parseEmbedding(user?.profile_embedding);
+  const hasEmbedding = Array.isArray(profileEmbedding) && profileEmbedding.length > 0;
+
+  // Si l'utilisateur a un profil, on trie par score (IA) directement en base de données
+  const offers = hasEmbedding
+    ? await offerRepo.getOffersByScore(profileEmbedding, offset, limit, query)
+    : await offerRepo.getOffersByDate(offset, limit, query);
+
+  const total = await offerRepo.countActiveOffers(query);
+
+  return {
+    offers,
+    total,
+  };
+}
+
+export async function getOfferById(userId, offerId) {
+  const result = await prisma.$queryRaw`
+    SELECT profile_embedding::text as profile_embedding FROM users WHERE id = ${userId}
+  `;
+  const user = result[0];
+
+  const profileEmbedding = parseEmbedding(user?.profile_embedding);
+  const hasEmbedding = Array.isArray(profileEmbedding) && profileEmbedding.length > 0;
+
+  return hasEmbedding
+    ? await offerRepo.findOfferByIdWithScore(offerId, profileEmbedding)
+    : await offerRepo.findOfferById(offerId);
+}

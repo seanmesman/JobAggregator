@@ -38,7 +38,7 @@ export function SavedPage() {
                 <div className="empty-state">
                     <div className="empty-icon">🔖</div>
                     <div className="empty-title">Aucune offre sauvegardée</div>
-                    <div className="empty-sub">Cliquez sur le signet d'une offre pour la sauvegarder</div>
+                    <div className="empty-sub">Cliquez sur le signet d&apos;une offre pour la sauvegarder</div>
                 </div>
             ) : (
                 <div className="jobs-grid">

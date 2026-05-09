@@ -28,6 +28,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | null>(null);
 
 const DEFAULT_PROFILE: UserProfile = {
+    bio: "",
     skills: [],
     languages: [],
     city: "",

@@ -7,6 +7,8 @@ export interface User {
 }
 
 export interface UserProfile {
+    firstName?: string;
+    lastName?: string;
     bio: string;
     skills: string[];
     languages: string[];

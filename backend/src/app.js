@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 
 import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
+import offerRoutes from './routes/offer.routes.js';
 import adminRoutes from './routes/admin.routes.js';
 
 const app = express();
@@ -15,7 +16,7 @@ app.use(helmet());
 // CORS strict : uniquement le frontend autorisé, avec cookies
 app.use(
     cors({
-        origin: 'http://localhost:5173',
+        origin: process.env.FRONTEND_URL,
         credentials: true, // obligatoire pour transmettre les cookies httpOnly
     }),
 );
@@ -27,6 +28,7 @@ app.use(cookieParser());
 // ─── Routes ─────────────────────────────────────────────────────────────────
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/offers', offerRoutes);
 app.use('/api/admin', adminRoutes);
 
 // ─── Health check ───────────────────────────────────────────────────────────

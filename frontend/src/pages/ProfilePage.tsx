@@ -2,10 +2,6 @@ import { useState } from "react";
 import { Layout } from "../components/Layout";
 import { useAuth } from "../context/AuthContext";
 
-const WORK_MODES = ["Présentiel", "Hybride", "Full Remote"];
-const CONTRACT_TYPES = ["CDI", "CDD", "Freelance", "Alternance", "Stage"];
-const LANG_LEVELS = ["Débutant", "Intermédiaire", "Courant", "Natif"];
-
 export function ProfilePage() {
     const { user, profile, updateProfile } = useAuth();
     
@@ -18,7 +14,6 @@ export function ProfilePage() {
     const [skillInput, setSkillInput] = useState("");
     const [languages, setLanguages] = useState(profile?.languages ?? []);
     const [langInput, setLangInput] = useState("");
-    const [langLevel, setLangLevel] = useState("Courant");
     
     const [saving, setSaving] = useState(false);
     const [saved, setSaved] = useState(false);
@@ -32,7 +27,7 @@ export function ProfilePage() {
     
     const addLang = () => {
         const v = langInput.trim();
-        if (v) setLanguages((p) => [...p, `${v} (${langLevel})`]);
+        if (v && !languages.includes(v)) setLanguages((p) => [...p, v]);
         setLangInput("");
     };
     const removeLang = (i: number) => setLanguages((p) => p.filter((_, idx) => idx !== i));
@@ -45,7 +40,7 @@ export function ProfilePage() {
                 lastName,
                 bio, 
                 city, 
-                languages: JSON.stringify(languages),
+                languages,
                 skills,
             });
             setSaved(true);
@@ -120,13 +115,11 @@ export function ProfilePage() {
                         ))}
                     </div>
                     <div style={{ display: "flex", gap: 8 }}>
-                        <input className="input-field" placeholder="Langue..." value={langInput}
+                        <input className="input-field" placeholder="Ex: Français, Anglais..." value={langInput}
                             onChange={(e) => setLangInput(e.target.value)}
-                            style={{ flex: 2 }} />
-                        <select className="input-field" value={langLevel} onChange={(e) => setLangLevel(e.target.value)} style={{ flex: 1 }}>
-                            {LANG_LEVELS.map((l) => <option key={l}>{l}</option>)}
-                        </select>
-                        <button className="btn-small" onClick={addLang}>+</button>
+                            onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addLang())}
+                            style={{ flex: 1 }} />
+                        <button className="btn-small" onClick={addLang}>+ Ajouter</button>
                     </div>
                 </div>
 

@@ -51,14 +51,14 @@ export async function login(email, password) {
 
     const token = generateToken(user);
     // On ne renvoie pas le hash du mot de passe
-    const { password: _pw, ...safeUser } = user;
+    const { password: _, ...safeUser } = user;
 
     return { user: safeUser, token };
 }
 
 /**
  * Récupère le profil de l'utilisateur connecté (depuis req.user).
- * @param {string} userId - UUID extrait du JWT par le middleware auth
+ * @param {number} userId - ID extrait du JWT par le middleware auth
  * @returns {Promise<object>}
  */
 export async function getMe(userId) {

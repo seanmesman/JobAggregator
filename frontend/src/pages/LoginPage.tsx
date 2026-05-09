@@ -62,7 +62,7 @@ export function LoginPage() {
                 </form>
 
                 <p className="auth-switch">
-                    Pas encore de compte ? <Link to="/register">S'inscrire</Link>
+                    Pas encore de compte ? <Link to="/register">S&apos;inscrire</Link>
                 </p>
                 <p style={{ textAlign: "center", marginTop: 8 }}>
                     <Link to="/admin" style={{ color: "#ddd", fontSize: 11, textDecoration: "none" }}>·</Link>

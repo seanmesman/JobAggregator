@@ -76,8 +76,8 @@ src/
 - `POST /api/auth/login`
 - `POST /api/auth/register`
 - `GET /api/auth/me`
-- `GET /api/users/profile`
-- `PUT /api/users/profile`
+- `GET /api/users`
+- `PUT /api/users`
 - `GET /api/jobs?page=1&limit=20`
 - `GET /api/jobs/:id`
 - `GET /api/jobs/saved`

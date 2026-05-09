@@ -3,7 +3,8 @@
 /**
  * Transforme une offre brute issue de l'API WeLoveDevs au format de la table `offers`.
  */
-export function normalizeOffer(raw) {
+export function normalizeOffer(_raw) {
+    const raw = _raw;
     if (!raw || typeof raw !== 'object') return null;
 
     // Champs minimaux obligatoires
@@ -31,22 +32,15 @@ export function normalizeOffer(raw) {
 /**
  * Construit le texte qui servira au calcul de l'embedding sémantique.
  */
-export function buildEmbeddingText(normalized, raw) {
+export function buildEmbeddingText(normalized, _raw) {
     const parts = [normalized.title];
 
     if (normalized.description) {
         parts.push(normalized.description);
     }
 
-    if (normalized.skills) {
-        try {
-            const skillsArray = JSON.parse(normalized.skills);
-            if (Array.isArray(skillsArray) && skillsArray.length > 0) {
-                parts.push(`Compétences : ${skillsArray.join(', ')}`);
-            }
-        } catch (e) {
-            // Pas de skills valides
-        }
+    if (Array.isArray(normalized.skills) && normalized.skills.length > 0) {
+        parts.push(`Compétences : ${normalized.skills.join(', ')}`);
     }
 
     return parts.join('\n').trim();
@@ -72,10 +66,47 @@ function extractLocation(raw) {
 }
 
 function extractContractType(raw) {
-    if (Array.isArray(raw?.contractTypes) && raw.contractTypes[0]) {
-        return truncate(raw.contractTypes[0], 50);
-    }
-    return null;
+    const type = Array.isArray(raw?.contractTypes) ? raw.contractTypes[0] : null;
+    if (!type) return null;
+
+    const mapping = {
+        permanent: 'CDI',
+        'fixed-term': 'CDD',
+        freelance: 'Freelance',
+        internship: 'Stage',
+        apprenticeship: 'Alternance',
+    };
+
+    return mapping[type] || truncate(type, 50);
+}
+
+/**
+ * Transforme une ligne brute de CSV en objet Offre normalisé.
+ */
+export function normalizeCSVOffer(row) {
+    const externalId = (row.ref || '').trim();
+    const title = (row.intitule_poste || '').trim();
+
+    if (!externalId || !title) return null;
+
+    const ville = row.ville ? row.ville.trim() : null;
+    const avantages = row.avantages_resume ? row.avantages_resume.trim() : '';
+    const descCourte = row.description_courte ? row.description_courte.trim() : '';
+
+    return {
+        external_id: externalId,
+        title: truncate(title, 255),
+        company: row.enseigne ? truncate(row.enseigne.trim(), 255) : null,
+        location: ville ? truncate(ville, 255) : null,
+        contract_type: row.type_contrat ? truncate(row.type_contrat.trim(), 50) : null,
+        description: [avantages, descCourte].filter(Boolean).join('\n') || null,
+        salary_min: null,
+        salary_max: null,
+        skills: null,
+        published_at: row.date_debut ? new Date(row.date_debut) : new Date(),
+        source: 'csv-offres',
+        is_active: true,
+    };
 }
 
 function extractSalary(raw, key) {
@@ -88,7 +119,7 @@ function extractSkills(raw) {
         const skills = raw.skillsList
             .map((s) => s?.name)
             .filter(Boolean);
-        return skills.length > 0 ? JSON.stringify(skills) : null;
+        return skills.length > 0 ? skills : null;
     }
     return null;
 }

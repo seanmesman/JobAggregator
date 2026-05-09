@@ -1,15 +1,14 @@
 import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Layout } from "../components/Layout";
-import { ScoreBadge } from "../components/ScoreBadge";
 import { BookmarkButton } from "../components/BookmarkButton";
+import { ScoreBadge } from "../components/ScoreBadge";
 import { offersApi } from "../services/api";
-import { computeScore } from "../services/scoring";
 import { useAuth } from "../context/AuthContext";
 import type { Offer } from "../types";
 
 export function OfferDetailPage() {
-    const { id } = useParams<{ id: string }>();
+    const { id } = useParams();
     const navigate = useNavigate();
     const { profile } = useAuth();
     const [offer, setOffer] = useState<Offer | null>(null);
@@ -20,12 +19,7 @@ export function OfferDetailPage() {
         (async () => {
             try {
                 const data = await offersApi.getById(parseInt(id));
-                if (profile && profile.skills.length > 0) {
-                    const score = await computeScore(profile, data as any);
-                    setOffer({ ...data, score });
-                } else {
-                    setOffer(data);
-                }
+                setOffer(data);
             } catch (err) { console.error(err); }
             finally { setLoading(false); }
         })();
@@ -86,7 +80,7 @@ export function OfferDetailPage() {
                         <path d="M15 18l-6-6 6-6" />
                     </svg>
                 </button>
-                <div style={{ fontSize: 18, fontWeight: 700, color: "#000" }}>Détail de l'offre</div>
+                <div style={{ fontSize: 18, fontWeight: 700, color: "#000" }}>Détail de l&apos;offre</div>
                 <div style={{ flex: 1 }} />
                 <BookmarkButton saved={offer.saved ?? false} onClick={toggleSave} />
             </div>

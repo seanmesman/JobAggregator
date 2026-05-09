@@ -17,20 +17,22 @@ model User {
   role              String                 @default("user") @db.VarChar(50)
   profile_embedding Unsupported("vector")?
   created_at        DateTime               @default(now())
+  last_seen_at      DateTime?
   firstName         String?                @map("first_name") @db.VarChar(255)
   lastName          String?                @map("last_name") @db.VarChar(255)
   city              String?                @db.VarChar(255)
-  languages         String?
   saved_offers      SavedOffer[]
   skills            UserSkill[]
+  languages         UserLanguage[]
 
   @@map("users")
 }
 
 model Skill {
-  id    Int         @id @default(autoincrement())
-  name  String      @unique @db.VarChar(255)
-  users UserSkill[]
+  id     Int          @id @default(autoincrement())
+  name   String       @unique @db.VarChar(255)
+  users  UserSkill[]
+  offers OfferSkill[]
 
   @@map("skills")
 }
@@ -43,6 +45,24 @@ model UserSkill {
 
   @@id([user_id, skill_id])
   @@map("user_skills")
+}
+
+model Language {
+  id    Int            @id @default(autoincrement())
+  name  String         @unique @db.VarChar(255)
+  users UserLanguage[]
+
+  @@map("languages")
+}
+
+model UserLanguage {
+  user_id     Int
+  language_id Int
+  language    Language @relation(fields: [language_id], references: [id], onDelete: Cascade)
+  user        User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@id([user_id, language_id])
+  @@map("user_languages")
 }
 
 model Offer {
@@ -60,10 +80,20 @@ model Offer {
   offer_embedding Unsupported("vector")?
   is_active       Boolean                @default(true)
   created_at      DateTime               @default(now())
-  skills          String?
   saved_offers    SavedOffer[]
+  skills          OfferSkill[]
 
   @@map("offers")
+}
+
+model OfferSkill {
+  offer_id Int
+  skill_id Int
+  offer    Offer @relation(fields: [offer_id], references: [id], onDelete: Cascade)
+  skill    Skill @relation(fields: [skill_id], references: [id], onDelete: Cascade)
+
+  @@id([offer_id, skill_id])
+  @@map("offer_skills")
 }
 
 model SavedOffer {

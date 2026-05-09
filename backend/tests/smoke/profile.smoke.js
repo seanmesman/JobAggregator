@@ -69,7 +69,7 @@ describe('Profile Smoke Test', () => {
 
     // 2. Récupération du profil (Initial)
     const getRes = await request(app)
-      .get('/api/users/profile')
+      .get('/api/users')
       .set('Cookie', cookie);
     
     expect(getRes.status).toBe(200);
@@ -83,7 +83,7 @@ describe('Profile Smoke Test', () => {
     };
 
     const putRes = await request(app)
-      .put('/api/users/profile')
+      .put('/api/users')
       .set('Cookie', cookie)
       .send(updateData);
 
@@ -91,7 +91,7 @@ describe('Profile Smoke Test', () => {
 
     // 4. Vérification finale
     const finalRes = await request(app)
-      .get('/api/users/profile')
+      .get('/api/users')
       .set('Cookie', cookie);
     
     expect(finalRes.status).toBe(200);

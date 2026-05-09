@@ -61,7 +61,7 @@ export async function emailExists(email) {
     return count > 0;
 }
 /**
- * Met à jour les informations de base d'un utilisateur et ses compétences.
+ * Met à jour les informations de base d'un utilisateur, ses compétences et ses langues.
  * @param {number} userId
  * @param {object} data - { firstName, lastName, bio, city, languages, skills }
  * @returns {Promise<object>}
@@ -72,19 +72,15 @@ export async function updateProfile(userId, { firstName, lastName, bio, city, la
         const user = await tx.user.update({
             where: { id: userId },
             data: { 
-                firstName, // Prisma utilise camelCase si mappé dans schema
+                firstName,
                 lastName, 
                 bio,
                 city,
-                languages
             },
         });
 
-        // 2. Si des compétences sont fournies, on synchronise
+        // 2. Synchronisation des compétences
         if (skills) {
-            // ... (le reste reste identique)
-
-            // On récupère les IDs des skills (création si inexistants)
             const skillIds = await Promise.all(
                 skills.map(async (name) => {
                     const s = await tx.skill.upsert({
@@ -96,17 +92,42 @@ export async function updateProfile(userId, { firstName, lastName, bio, city, la
                 }),
             );
 
-            // Suppression des anciennes liaisons
             await tx.userSkill.deleteMany({
                 where: { user_id: userId },
             });
 
-            // Création des nouvelles liaisons
             if (skillIds.length > 0) {
                 await tx.userSkill.createMany({
                     data: skillIds.map((sid) => ({
                         user_id: userId,
                         skill_id: sid,
+                    })),
+                });
+            }
+        }
+
+        // 3. Synchronisation des langues
+        if (languages) {
+            const langIds = await Promise.all(
+                languages.map(async (name) => {
+                    const l = await tx.language.upsert({
+                        where: { name },
+                        update: {},
+                        create: { name },
+                    });
+                    return l.id;
+                }),
+            );
+
+            await tx.userLanguage.deleteMany({
+                where: { user_id: userId },
+            });
+
+            if (langIds.length > 0) {
+                await tx.userLanguage.createMany({
+                    data: langIds.map((lid) => ({
+                        user_id: userId,
+                        language_id: lid,
                     })),
                 });
             }
@@ -128,7 +149,7 @@ export async function updateProfileEmbedding(userId, vector) {
 }
 
 /**
- * Récupère un utilisateur avec ses compétences liées.
+ * Récupère un utilisateur avec ses compétences et langues liées.
  */
 export async function findByIdWithSkills(id) {
     return await prisma.user.findUnique({
@@ -137,6 +158,11 @@ export async function findByIdWithSkills(id) {
             skills: {
                 include: {
                     skill: true,
+                },
+            },
+            languages: {
+                include: {
+                    language: true,
                 },
             },
         },

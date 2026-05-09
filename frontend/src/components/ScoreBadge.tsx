@@ -4,10 +4,12 @@ interface ScoreBadgeProps {
 }
 
 export function ScoreBadge({ score, size = "md" }: ScoreBadgeProps) {
+    const displayScore = score <= 1 ? Math.round(score * 100) : Math.round(score);
+
     const color =
-        score >= 70
+        displayScore >= 70
             ? { bg: "#e8f5e9", text: "#2e7d32" }
-            : score >= 40
+            : displayScore >= 40
                 ? { bg: "#fff3e0", text: "#e65100" }
                 : { bg: "#ffebee", text: "#c62828" };
 
@@ -30,7 +32,7 @@ export function ScoreBadge({ score, size = "md" }: ScoreBadgeProps) {
                 flexShrink: 0,
             }}
         >
-            {score}%
+            {displayScore}%
         </div>
     );
 }
