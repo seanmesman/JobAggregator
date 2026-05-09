@@ -10,10 +10,11 @@ import * as offerRepo from '../repositories/offerRepository.js';
  * @param {object} raw - L'offre brute issue d'une API ou d'un CSV.
  * @param {Set<string>} knownIds - Ensemble des external_id déjà connus en base.
  * @param {boolean} withEmbedding - S'il faut calculer l'embedding.
+ * @param {Function} [normalizer] - Fonction de normalisation custom (default: normalizeOffer).
  * @returns {Promise<'inserted'|'updated'|'skipped'|'error'>} - Le résultat du traitement.
  */
-export async function processSingleOffer(raw, knownIds, withEmbedding = true) {
-    const normalized = normalizeOffer(raw);
+export async function processSingleOffer(raw, knownIds, withEmbedding = true, normalizer = normalizeOffer) {
+    const normalized = normalizer(raw);
     if (!normalized) return 'skipped';
 
     const isKnown = knownIds.has(normalized.external_id);

@@ -8,10 +8,12 @@ const BCRYPT_WORK_FACTOR = 12; // ~300ms sur CPU standard → brute force non re
  * Inscrit un nouvel utilisateur.
  * @param {string} email
  * @param {string} password - Mot de passe brut (sera haché ici)
+ * @param {string} firstName
+ * @param {string} lastName
  * @returns {Promise<{ user: object, token: string }>}
  * @throws {Error} Si l'email est déjà utilisé
  */
-export async function register(email, password) {
+export async function register(email, password, firstName, lastName) {
     const exists = await userRepo.emailExists(email);
     if (exists) {
         const err = new Error('Cet email est déjà utilisé');
@@ -20,7 +22,7 @@ export async function register(email, password) {
     }
 
     const hashedPassword = await bcrypt.hash(password, BCRYPT_WORK_FACTOR);
-    const user = await userRepo.createUser(email, hashedPassword);
+    const user = await userRepo.createUser(email, hashedPassword, firstName, lastName);
     const token = generateToken(user);
 
     return { user, token };
@@ -49,14 +51,14 @@ export async function login(email, password) {
 
     const token = generateToken(user);
     // On ne renvoie pas le hash du mot de passe
-    const { password: _pw, ...safeUser } = user;
+    const { password: _, ...safeUser } = user;
 
     return { user: safeUser, token };
 }
 
 /**
  * Récupère le profil de l'utilisateur connecté (depuis req.user).
- * @param {string} userId - UUID extrait du JWT par le middleware auth
+ * @param {number} userId - ID extrait du JWT par le middleware auth
  * @returns {Promise<object>}
  */
 export async function getMe(userId) {

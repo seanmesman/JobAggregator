@@ -1,39 +1,60 @@
 import * as offerRepo from '../repositories/offerRepository.js';
 import { prisma } from '../db/index.js';
 
-const DEFAULT_PAGE_SIZE = 50;
+/**
+ * Helper to safely parse vector embedding strings.
+ */
+function parseEmbedding(embeddingStr) {
+    if (!embeddingStr) return null;
+    if (typeof embeddingStr === 'string') {
+        try {
+            return JSON.parse(embeddingStr.trim());
+        } catch (e) {
+            console.error('[OfferService] Erreur parsing embedding string:', e);
+            return null;
+        }
+    }
+    if (Array.isArray(embeddingStr)) {
+        return embeddingStr;
+    }
+    return null;
+}
 
 export async function listOffers(userId, query) {
-  const page = query.page ?? 1;
-  const offset = (page - 1) * DEFAULT_PAGE_SIZE;
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 20;
+    const offset = (page - 1) * limit;
 
-  const [user] = await prisma.$queryRaw`
-    SELECT profile_embedding FROM users WHERE id = ${userId}
+    // Récupérer l'embedding du profil utilisateur
+    const result = await prisma.$queryRaw`
+    SELECT profile_embedding::text as profile_embedding FROM users WHERE id = ${userId}
   `;
+    const user = result[0];
 
-  const hasEmbedding = Array.isArray(user?.profile_embedding) && user.profile_embedding.length > 0;
+    const profileEmbedding = parseEmbedding(user?.profile_embedding);
+    const hasEmbedding = Array.isArray(profileEmbedding) && profileEmbedding.length > 0;
 
-  const offers = hasEmbedding
-    ? await offerRepo.getOffersByScore(user.profile_embedding, offset, DEFAULT_PAGE_SIZE)
-    : await offerRepo.getOffersByDate(offset, DEFAULT_PAGE_SIZE);
+    // Si l'utilisateur a un profil, on trie par score (IA) directement en base de données
+    const offers = hasEmbedding
+        ? await offerRepo.getOffersByScore(profileEmbedding, offset, limit, query)
+        : await offerRepo.getOffersByDate(offset, limit, query);
 
-  const totalCount = await offerRepo.countActiveOffers();
+    const total = await offerRepo.countActiveOffers(query, profileEmbedding);
 
-  return {
-    data: offers,
-    page,
-    totalCount,
-  };
+    return {
+        offers,
+        total,
+    };
 }
 
 export async function getOfferById(userId, offerId) {
-  const [user] = await prisma.$queryRaw`
-    SELECT profile_embedding FROM users WHERE id = ${userId}
+    const result = await prisma.$queryRaw`
+    SELECT profile_embedding::text as profile_embedding FROM users WHERE id = ${userId}
   `;
+    const user = result[0];
 
-  const hasEmbedding = Array.isArray(user?.profile_embedding) && user.profile_embedding.length > 0;
+    const profileEmbedding = parseEmbedding(user?.profile_embedding);
+    const hasEmbedding = Array.isArray(profileEmbedding) && profileEmbedding.length > 0;
 
-  return hasEmbedding
-    ? await offerRepo.findOfferByIdWithScore(offerId, user.profile_embedding)
-    : await offerRepo.findOfferById(offerId);
+    return hasEmbedding ? await offerRepo.findOfferByIdWithScore(offerId, profileEmbedding) : await offerRepo.findOfferById(offerId);
 }

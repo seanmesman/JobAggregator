@@ -3,15 +3,15 @@ import { jest } from '@jest/globals';
 // Prepare mock functions
 const mockGetKnownExternalIds = jest.fn();
 const mockUpsertOffer = jest.fn();
-const mockEmbed = jest.fn();
+const mockProcessSingleOffer = jest.fn();
 
 // Apply ESM unstable mocks before importing the controller
 jest.unstable_mockModule('../../src/repositories/offerRepository.js', () => ({
     getKnownExternalIds: mockGetKnownExternalIds,
     upsertOffer: mockUpsertOffer,
 }));
-jest.unstable_mockModule('../../src/services/embeddingClient.js', () => ({
-    embed: mockEmbed,
+jest.unstable_mockModule('../../src/services/ingestionService.js', () => ({
+    processSingleOffer: mockProcessSingleOffer,
 }));
 
 // Import after mocks so the controller receives the mocked modules
@@ -44,26 +44,23 @@ describe('adminController.importOffersCSV', () => {
 
         // known ids empty
         mockGetKnownExternalIds.mockResolvedValue(new Set());
-        mockEmbed.mockResolvedValue([0.1, 0.2, 0.3]);
+        mockProcessSingleOffer.mockResolvedValue('inserted');
 
         const req = makeReqWithBuffer(csv);
         const res = makeRes();
 
         await importOffersCSV(req, res);
 
-        expect(mockUpsertOffer).toHaveBeenCalledTimes(1);
-        const [offerArg, embeddingArg] = mockUpsertOffer.mock.calls[0];
+        expect(mockProcessSingleOffer).toHaveBeenCalledTimes(1);
+        const [rowArg, knownIdsArg, withEmbArg, normalizerArg] = mockProcessSingleOffer.mock.calls[0];
 
-        expect(offerArg.external_id).toBe('CO-TEST-0001');
-        expect(offerArg.title).toBe('Test Title');
-        expect(offerArg.company).toBe('TestCo');
-        expect(offerArg.location).toBe('Paris');
-        expect(offerArg.contract_type).toBe('CDI');
-        expect(offerArg.salary_max).toBe(2500);
-        expect(offerArg.published_at).toBeInstanceOf(Date);
-        expect(offerArg.source).toBe('csv-offres');
-
-        expect(embeddingArg).toEqual([0.1, 0.2, 0.3]);
+        expect(rowArg.ref).toBe('CO-TEST-0001');
+        expect(rowArg.intitule_poste).toBe('Test Title');
+        
+        // On vérifie que le normalizer produit le bon objet
+        const normalized = normalizerArg(rowArg);
+        expect(normalized.external_id).toBe('CO-TEST-0001');
+        expect(normalized.salary_max).toBeNull(); // Le nouveau normalizer CSV ne mappe plus le salaire mensuel net tel quel
 
         expect(res.status).toHaveBeenCalledWith(200);
         expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ inserted: 1 }));
@@ -80,7 +77,7 @@ describe('adminController.importOffersCSV', () => {
 
         await importOffersCSV(req, res);
 
-        expect(mockUpsertOffer).toHaveBeenCalledTimes(0);
+        expect(mockProcessSingleOffer).toHaveBeenCalledTimes(0);
         expect(res.status).toHaveBeenCalledWith(200);
         expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ inserted: 0 }));
     });

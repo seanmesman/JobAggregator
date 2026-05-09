@@ -53,7 +53,8 @@ describe('Profile Smoke Test', () => {
   const testUser = {
     email: 'test@example.com',
     password: 'Password123!',
-    name: 'Test User'
+    firstName: 'Test',
+    lastName: 'User'
   };
 
   test('Full Profile Flow: Register -> GET Profile -> PUT Profile -> GET Profile', async () => {
@@ -62,25 +63,27 @@ describe('Profile Smoke Test', () => {
       .post('/api/auth/register')
       .send(testUser);
     
-    expect([201, 400]).toContain(regRes.status);
+    expect([201, 400, 409]).toContain(regRes.status);
     const cookie = regRes.headers['set-cookie'];
+    expect(cookie).toBeDefined();
 
     // 2. Récupération du profil (Initial)
     const getRes = await request(app)
-      .get('/api/users/profile')
+      .get('/api/users')
       .set('Cookie', cookie);
     
     expect(getRes.status).toBe(200);
 
     // 3. Mise à jour du profil
     const updateData = {
-      name: 'Lilian Développeur',
+      firstName: 'Lilian',
+      lastName: 'Développeur',
       bio: 'Développeur Fullstack passionné par Node.js et l\'IA.',
       skills: ['Node.js', 'React', 'PostgreSQL', 'Python']
     };
 
     const putRes = await request(app)
-      .put('/api/users/profile')
+      .put('/api/users')
       .set('Cookie', cookie)
       .send(updateData);
 
@@ -88,7 +91,7 @@ describe('Profile Smoke Test', () => {
 
     // 4. Vérification finale
     const finalRes = await request(app)
-      .get('/api/users/profile')
+      .get('/api/users')
       .set('Cookie', cookie);
     
     expect(finalRes.status).toBe(200);

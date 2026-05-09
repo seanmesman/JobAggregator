@@ -19,15 +19,18 @@ export async function getProfile(userId) {
 /**
  * Orchestre la mise à jour du profil et le recalcul de l'embedding.
  * @param {number} userId
- * @param {object} data - { name, bio, skills }
+ * @param {object} data - { firstName, lastName, bio, city, languages, skills }
  * @returns {Promise<object>} - Le profil mis à jour
  */
 export async function updateFullProfile(userId, data) {
-    // 1. Mise à jour des données en base (Nom, Bio, Skills)
-    await userRepo.updateProfile(userId, data);
+    // Normalisation des langues (on sait que c'est un tableau grâce à la validation Zod)
+    if (Array.isArray(data.languages)) {
+        data.languages = data.languages.map((l) => l.split('(')[0].trim()).filter(Boolean);
+    }
 
+    // 1. Mise à jour des données en base (Nom, Bio, Skills, Languages)
+    await userRepo.updateProfile(userId, data);
     // 2. Récupération des données fraîches pour l'embedding
-    // On a besoin du texte final (Bio + noms des Skills)
     const updatedUser = await userRepo.findByIdWithSkills(userId);
 
     // 3. Préparation du texte pour l'IA

@@ -57,12 +57,11 @@ describe('Offer Smoke Tests', () => {
       .set('Cookie', 'token=test-token');
 
     expect(res.status).toBe(200);
-    expect(res.body.page).toBe(1);
-    expect(res.body.totalCount).toBe(1);
-    expect(res.body.data).toEqual([
+    expect(res.body.total).toBe(1);
+    expect(res.body.offers).toEqual([
       { id: 1, title: 'Dev React', company: 'TechCorp', score: 0.92 },
     ]);
-    expect(mockOfferRepo.getOffersByScore).toHaveBeenCalledWith(mockProfileEmbedding, 0, 50);
+    expect(mockOfferRepo.getOffersByScore).toHaveBeenCalledWith(mockProfileEmbedding, 0, 20, expect.any(Object));
   });
 
   it('should return offer detail with score when profile_embedding exists', async () => {
@@ -81,7 +80,7 @@ describe('Offer Smoke Tests', () => {
       .set('Cookie', 'token=test-token');
 
     expect(res.status).toBe(200);
-    expect(res.body.data).toEqual(mockOffer);
+    expect(res.body).toEqual(mockOffer);
     expect(mockOfferRepo.findOfferByIdWithScore).toHaveBeenCalledWith(123, mockProfileEmbedding);
   });
 });

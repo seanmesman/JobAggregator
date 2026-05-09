@@ -1,3 +1,27 @@
+## Schéma de données
+
+Le projet utilise PostgreSQL avec l'extension `pgvector` pour stocker les embeddings. Prisma est utilisé comme ORM pour gérer le schéma et les migrations.
+
+### Tables principales
+
+- **users** : Stocke les informations des utilisateurs (email, password hash, bio, rôle, etc.).
+  - `profile_embedding` : Vecteur de 384 dimensions généré à partir de la bio et des compétences.
+  - `firstName`, `lastName`, `city`, `last_seen_at` : Champs de profil additionnels.
+- **offers** : Stocke les offres d'emploi ingérées.
+  - `external_id` : Identifiant unique de la source (ex: WeLoveDevs).
+  - `offer_embedding` : Vecteur de 384 dimensions généré à partir du titre et de la description.
+- **skills** : Table de référence pour les compétences (ex: React, Node.js).
+- **languages** : Table de référence pour les langues (ex: Français, Anglais).
+
+### Relations
+
+- **UserSkill** (Many-to-Many) : Relie `users` et `skills`.
+- **OfferSkill** (Many-to-Many) : Relie `offers` et `skills`.
+- **UserLanguage** (Many-to-Many) : Relie `users` et `languages`.
+- **SavedOffer** (Many-to-Many) : Permet aux utilisateurs de sauvegarder des offres.
+
+---
+
 ## Utilisation dans le code
 
 Pour interagir avec la base de données, n'importez **jamais** `PrismaClient` directement depuis `@prisma/client`. Utilisez l'instance centralisée :

@@ -32,18 +32,17 @@ describe('OfferService', () => {
 
   describe('listOffers', () => {
     it('should use score query when profile_embedding exists', async () => {
-      mockDb.prisma.$queryRaw.mockResolvedValue([{ profile_embedding: mockProfileEmbedding }]);
+      mockDb.prisma.$queryRaw.mockResolvedValue([{ profile_embedding: JSON.stringify(mockProfileEmbedding) }]);
       mockOfferRepo.getOffersByScore.mockResolvedValue([{ id: 1, title: 'Dev React', score: 0.92 }]);
       mockOfferRepo.countActiveOffers.mockResolvedValue(1);
 
       const result = await listOffers(mockUserId, { page: 1 });
 
       expect(result).toEqual({
-        data: [{ id: 1, title: 'Dev React', score: 0.92 }],
-        page: 1,
-        totalCount: 1,
+        offers: [{ id: 1, title: 'Dev React', score: 0.92 }],
+        total: 1,
       });
-      expect(mockOfferRepo.getOffersByScore).toHaveBeenCalledWith(mockProfileEmbedding, 0, 50);
+      expect(mockOfferRepo.getOffersByScore).toHaveBeenCalledWith(mockProfileEmbedding, 0, 20, expect.any(Object));
       expect(mockOfferRepo.countActiveOffers).toHaveBeenCalled();
     });
 
@@ -55,11 +54,10 @@ describe('OfferService', () => {
       const result = await listOffers(mockUserId, { page: 2 });
 
       expect(result).toEqual({
-        data: [{ id: 2, title: 'Dev Node' }],
-        page: 2,
-        totalCount: 5,
+        offers: [{ id: 2, title: 'Dev Node' }],
+        total: 5,
       });
-      expect(mockOfferRepo.getOffersByDate).toHaveBeenCalledWith(50, 50);
+      expect(mockOfferRepo.getOffersByDate).toHaveBeenCalledWith(20, 20, expect.any(Object));
       expect(mockOfferRepo.countActiveOffers).toHaveBeenCalled();
     });
   });

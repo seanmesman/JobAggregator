@@ -8,4 +8,3 @@ router.get('/', requireAuth, offerController.listOffers);
 router.get('/:id', requireAuth, offerController.getOfferById);
 
 export default router;
-

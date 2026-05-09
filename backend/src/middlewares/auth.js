@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 
 /**
  * Middleware d'authentification.
- * Lit le JWT depuis le cookie httpOnly 'token'.
+ * Lit le JWT depuis le header Authorization (Bearer).
  * En cas de token valide, attache le payload décodé à req.user.
  * En cas d'échec, renvoie HTTP 401.
  */
@@ -18,7 +18,7 @@ export function requireAuth(req, res, next) {
         const payload = jwt.verify(token, process.env.JWT_SECRET);
         req.user = payload; // { id, email, role }
         next();
-    } catch (err) {
+    } catch (_err) {
         // Token expiré ou signature invalide
         return res.status(401).json({ error: 'Session invalide ou expirée' });
     }

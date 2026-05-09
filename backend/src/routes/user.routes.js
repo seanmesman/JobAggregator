@@ -11,20 +11,13 @@ const router = Router();
  * On applique requireAuth au niveau du router ou de chaque route.
  */
 
-// GET /api/users/profile
+// GET /api/users
 // Récupère le profil de l'utilisateur connecté
-router.get('/profile', 
-  requireAuth, 
-  userController.getProfile
-);
+router.get('/', requireAuth, userController.getProfile);
 
-// PUT /api/users/profile
+// PUT /api/users
 // Met à jour les infos et l'embedding
 // Validation Zod -> Auth -> Controller
-router.put('/profile', 
-  requireAuth, 
-  validate(updateProfileSchema), 
-  userController.updateProfile
-);
+router.put('/', requireAuth, validate(updateProfileSchema), userController.updateProfile);
 
 export default router;

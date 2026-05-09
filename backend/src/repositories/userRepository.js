@@ -25,18 +25,24 @@ export async function findById(id) {
 /**
  * Crée un nouvel utilisateur.
  * @param {string} email
- * @param {string} hashedPassword - Hash bcrypt, jamais le mot de passe brut
- * @returns {Promise<object>} - Utilisateur créé (sans le mot de passe dans l'idéal, mais on suit le schéma)
+ * @param {string} hashedPassword - Hash bcrypt
+ * @param {string} firstName
+ * @param {string} lastName
+ * @returns {Promise<object>}
  */
-export async function createUser(email, hashedPassword) {
+export async function createUser(email, hashedPassword, firstName, lastName) {
     return await prisma.user.create({
         data: {
             email,
             password: hashedPassword,
+            firstName,
+            lastName,
         },
         select: {
             id: true,
             email: true,
+            firstName: true,
+            lastName: true,
             role: true,
             created_at: true,
         },
@@ -54,24 +60,27 @@ export async function emailExists(email) {
     });
     return count > 0;
 }
-
 /**
- * Met à jour les informations de base d'un utilisateur et ses compétences.
+ * Met à jour les informations de base d'un utilisateur, ses compétences et ses langues.
  * @param {number} userId
- * @param {object} data - { firstName, lastName, bio, skills }
+ * @param {object} data - { firstName, lastName, bio, city, languages, skills }
  * @returns {Promise<object>}
  */
-export async function updateProfile(userId, { firstName, lastName, bio, skills }) {
+export async function updateProfile(userId, { firstName, lastName, bio, city, languages, skills }) {
     return await prisma.$transaction(async (tx) => {
-        // 1. Mise à jour du nom et de la bio
+        // 1. Mise à jour des infos de base
         const user = await tx.user.update({
             where: { id: userId },
-            data: { first_name: firstName, last_name: lastName, bio },
+            data: {
+                firstName,
+                lastName,
+                bio,
+                city,
+            },
         });
 
-        // 2. Si des compétences sont fournies, on synchronise
+        // 2. Synchronisation des compétences
         if (skills) {
-            // On récupère les IDs des skills (création si inexistants)
             const skillIds = await Promise.all(
                 skills.map(async (name) => {
                     const s = await tx.skill.upsert({
@@ -83,17 +92,42 @@ export async function updateProfile(userId, { firstName, lastName, bio, skills }
                 }),
             );
 
-            // Suppression des anciennes liaisons
             await tx.userSkill.deleteMany({
                 where: { user_id: userId },
             });
 
-            // Création des nouvelles liaisons
             if (skillIds.length > 0) {
                 await tx.userSkill.createMany({
                     data: skillIds.map((sid) => ({
                         user_id: userId,
                         skill_id: sid,
+                    })),
+                });
+            }
+        }
+
+        // 3. Synchronisation des langues
+        if (languages) {
+            const langIds = await Promise.all(
+                languages.map(async (name) => {
+                    const l = await tx.language.upsert({
+                        where: { name },
+                        update: {},
+                        create: { name },
+                    });
+                    return l.id;
+                }),
+            );
+
+            await tx.userLanguage.deleteMany({
+                where: { user_id: userId },
+            });
+
+            if (langIds.length > 0) {
+                await tx.userLanguage.createMany({
+                    data: langIds.map((lid) => ({
+                        user_id: userId,
+                        language_id: lid,
                     })),
                 });
             }
@@ -115,9 +149,7 @@ export async function updateProfileEmbedding(userId, vector) {
 }
 
 /**
- * Récupère un utilisateur avec ses compétences liées.
- * @param {number} id
- * @returns {Promise<object|null>}
+ * Récupère un utilisateur avec ses compétences et langues liées.
  */
 export async function findByIdWithSkills(id) {
     return await prisma.user.findUnique({
@@ -126,6 +158,11 @@ export async function findByIdWithSkills(id) {
             skills: {
                 include: {
                     skill: true,
+                },
+            },
+            languages: {
+                include: {
+                    language: true,
                 },
             },
         },
