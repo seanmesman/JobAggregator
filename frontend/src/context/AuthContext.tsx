@@ -1,4 +1,3 @@
-import type * as React from 'react';
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
 import { authApi, profileApi } from '../services/api';
 import type { User, UserProfile } from '../types';
@@ -9,7 +8,7 @@ interface AuthContextType {
     isLoading: boolean;
     login: (email: string, password: string) => Promise<void>;
     register: (firstName: string, lastName: string, email: string, password: string) => Promise<void>;
-    logout: () => void;
+    logout: () => Promise<void>;
     updateProfile: (data: Partial<UserProfile>) => Promise<void>;
     refreshProfile: () => Promise<void>;
 }
