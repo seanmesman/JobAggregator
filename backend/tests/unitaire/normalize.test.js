@@ -119,8 +119,7 @@ describe('buildEmbeddingText', () => {
       description: 'Mission longue durée',
       skills:      ['React', 'Node.js']
     };
-    const raw = {}; 
-    const text = buildEmbeddingText(normalized, raw);
+    const text = buildEmbeddingText(normalized);
     expect(text).toContain('Dev React');
     expect(text).toContain('Mission longue durée');
     expect(text).toContain('React');
@@ -128,14 +127,13 @@ describe('buildEmbeddingText', () => {
   });
 
   test('fonctionne sans description ni compétences', () => {
-    const text = buildEmbeddingText({ title: 'Dev', description: null, skills: null }, {});
+    const text = buildEmbeddingText({ title: 'Dev', description: null, skills: null });
     expect(text).toBe('Dev');
   });
 
   test('ignore les compétences mal formées', () => {
     const text = buildEmbeddingText(
-      { title: 'Dev', description: null, skills: ['Python'] },
-      {}
+      { title: 'Dev', description: null, skills: ['Python'] }
     );
     expect(text).toContain('Python');
   });

@@ -56,21 +56,6 @@ export async function login(email, password) {
     return { user: safeUser, token };
 }
 
-/**
- * Récupère le profil de l'utilisateur connecté (depuis req.user).
- * @param {number} userId - ID extrait du JWT par le middleware auth
- * @returns {Promise<object>}
- */
-export async function getMe(userId) {
-    const user = await userRepo.findById(userId);
-    if (!user) {
-        const err = new Error('Utilisateur introuvable');
-        err.statusCode = 404;
-        throw err;
-    }
-    return user;
-}
-
 // --- Helpers privés ---
 
 function generateToken(user) {

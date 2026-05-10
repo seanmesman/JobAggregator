@@ -19,8 +19,4 @@ router.post('/login', loginLimiter, validate(loginSchema), authController.login)
 // Pas de validation (pas de body), pas de rate limit nécessaire
 router.post('/logout', authController.logout);
 
-// GET /api/auth/me
-// Protégé par JWT → retourne le profil courant
-router.get('/me', requireAuth, authController.me);
-
 export default router;
