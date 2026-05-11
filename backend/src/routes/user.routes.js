@@ -11,9 +11,9 @@ const router = Router();
  * On applique requireAuth au niveau du router ou de chaque route.
  */
 
-// GET /api/users
-// Récupère le profil de l'utilisateur connecté
-router.get('/', requireAuth, userController.getProfile);
+// GET /api/users/me
+// Récupère le profil complet de l'utilisateur connecté
+router.get('/me', requireAuth, userController.getProfile);
 
 // PUT /api/users
 // Met à jour les infos et l'embedding

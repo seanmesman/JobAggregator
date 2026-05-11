@@ -11,7 +11,11 @@ import adminRoutes from './routes/admin.routes.js';
 const app = express();
 
 // ─── Sécurité HTTP ──────────────────────────────────────────────────────────
-app.use(helmet());
+app.use(
+    helmet({
+        crossOriginResourcePolicy: { policy: 'cross-origin' },
+    }),
+);
 
 // CORS strict : uniquement le frontend autorisé, avec cookies
 app.use(

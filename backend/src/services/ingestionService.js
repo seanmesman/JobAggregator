@@ -24,7 +24,7 @@ export async function processSingleOffer(raw, knownIds, withEmbedding = true, no
         // On ne calcule l'embedding que pour les nouvelles offres
         if (withEmbedding && !isKnown) {
             try {
-                embedding = await embed(buildEmbeddingText(normalized, raw));
+                embedding = await embed(buildEmbeddingText(normalized));
             } catch (err) {
                 console.error(`[ingestion] embedding échoué pour ${normalized.external_id}: ${err.message}`);
             }

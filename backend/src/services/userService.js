@@ -34,8 +34,18 @@ export async function updateFullProfile(userId, data) {
     const updatedUser = await userRepo.findByIdWithSkills(userId);
 
     // 3. Préparation du texte pour l'IA
+    const bio = (updatedUser.bio ?? '').trim();
     const skillsList = updatedUser.skills.map((s) => s.skill.name).join(', ');
-    const textToEmbed = `Bio: ${updatedUser.bio ?? ''}. Compétences: ${skillsList}`;
+
+    // Si le profil est vide (pas de bio et pas de skills), on ne calcule pas d'embedding
+    // et on efface l'existant pour repasser en mode "By Date"
+    if (!bio && !skillsList) {
+        await userRepo.updateProfileEmbedding(userId, null);
+        console.log(`[UserService] Embedding supprimé pour l'utilisateur ${userId} (profil vide)`);
+        return updatedUser;
+    }
+
+    const textToEmbed = `Bio: ${bio}. Compétences: ${skillsList}`;
 
     // 4. Calcul et stockage de l'embedding (Vecteur 384 dimensions)
     try {

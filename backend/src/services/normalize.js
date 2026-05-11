@@ -32,7 +32,7 @@ export function normalizeOffer(_raw) {
 /**
  * Construit le texte qui servira au calcul de l'embedding sémantique.
  */
-export function buildEmbeddingText(normalized, _raw) {
+export function buildEmbeddingText(normalized) {
     const parts = [normalized.title];
 
     if (normalized.description) {

@@ -141,9 +141,12 @@ export async function updateProfile(userId, { firstName, lastName, bio, city, la
  * Met à jour l'embedding vectoriel du profil.
  * Prisma ne supporte pas nativement le type 'vector', on passe par du SQL brut.
  * @param {number} userId
- * @param {number[]} vector - Tableau de 384 nombres
+ * @param {number[]|null} vector - Tableau de 384 nombres ou null pour effacer
  */
 export async function updateProfileEmbedding(userId, vector) {
+    if (vector === null) {
+        return await prisma.$executeRawUnsafe(`UPDATE users SET profile_embedding = NULL WHERE id = $1`, userId);
+    }
     const vectorSql = `[${vector.join(',')}]`;
     return await prisma.$executeRawUnsafe(`UPDATE users SET profile_embedding = $1::vector WHERE id = $2`, vectorSql, userId);
 }
