@@ -1,3 +1,7 @@
+
+
+
+
 import axios from 'axios';
 import type { AuthResponse, User, UserProfile, Offer } from '../types';
 
@@ -7,12 +11,14 @@ const API = axios.create({
     withCredentials: true,
 });
 
-// Redirect to login on 401 (except for the initial "me" check)
+// Redirect to login on 401 (except for auth-related calls)
 API.interceptors.response.use(
     (res) => res,
     (err) => {
-        const isAuthCheck = err.config?.url?.endsWith('/api/auth/me');
-        if (err.response?.status === 401 && !isAuthCheck) {
+        const url = err.config?.url || '';
+        const isAuthCall = url.endsWith('/api/users/me') || url.endsWith('/api/auth/login') || url.endsWith('/api/auth/register');
+
+        if (err.response?.status === 401 && !isAuthCall) {
             window.location.href = '/login';
         }
         return Promise.reject(err);
@@ -31,14 +37,12 @@ export const authApi = {
             password,
         }).then((r) => r.data),
 
-    me: () => API.get<{ user: User }>('/api/auth/me').then((r) => r.data),
-
     logout: () => API.post('/api/auth/logout').then((r) => r.data),
 };
 
 // ─── Profile ─────────────────────────────────────────────
 export const profileApi = {
-    get: () => API.get<UserProfile>('/api/users').then((r) => r.data),
+    getMe: () => API.get<UserProfile & User>('/api/users/me').then((r) => r.data),
 
     update: (profile: Partial<UserProfile>) => API.put<UserProfile>('/api/users', profile).then((r) => r.data),
 };

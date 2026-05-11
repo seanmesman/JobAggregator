@@ -29,10 +29,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const fetchMe = useCallback(async () => {
         try {
-            const meRes = await authApi.me();
-            setUser(meRes.user);
-            const p = await profileApi.get().catch(() => DEFAULT_PROFILE);
-            setProfile(p);
+            const data = await profileApi.getMe();
+            setUser({
+                id: data.id,
+                email: data.email,
+                firstName: data.firstName || '',
+                lastName: data.lastName || '',
+                role: data.role,
+            });
+            setProfile({
+                bio: data.bio || '',
+                skills: data.skills || [],
+                languages: data.languages || [],
+                city: data.city || '',
+            });
         } catch {
             setUser(null);
             setProfile(null);
@@ -48,8 +58,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const login = async (email: string, password: string) => {
         const data = await authApi.login(email, password);
         setUser(data.user);
-        const p = await profileApi.get().catch(() => DEFAULT_PROFILE);
-        setProfile(p);
+        try {
+            const p = await profileApi.getMe();
+            setProfile({
+                bio: p.bio || '',
+                skills: p.skills || [],
+                languages: p.languages || [],
+                city: p.city || '',
+            });
+        } catch {
+            setProfile(DEFAULT_PROFILE);
+        }
     };
 
     const register = async (firstName: string, lastName: string, email: string, password: string) => {
@@ -73,8 +92,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
 
     const refreshProfile = async () => {
-        const p = await profileApi.get();
-        setProfile(p);
+        try {
+            const p = await profileApi.getMe();
+            setProfile({
+                bio: p.bio || '',
+                skills: p.skills || [],
+                languages: p.languages || [],
+                city: p.city || '',
+            });
+        } catch (err) {
+            console.error('Failed to refresh profile', err);
+        }
     };
 
     return (
