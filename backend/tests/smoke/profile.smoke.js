@@ -5,20 +5,27 @@ import request from 'supertest';
 const mockUser = {
   id: 1,
   email: 'test@example.com',
-  name: 'Test User',
+  firstName: 'Test',
+  lastName: 'User',
   bio: 'Initial bio',
   skills: [],
+  languages: [],
   role: 'user',
+  created_at: new Date(),
 };
 
 const mockUserWithSkills = {
   ...mockUser,
-  name: 'Lilian Développeur',
+  firstName: 'Lilian',
+  lastName: 'Développeur',
   skills: [
     { skill: { name: 'Node.js' } },
     { skill: { name: 'React' } },
     { skill: { name: 'PostgreSQL' } },
     { skill: { name: 'Python' } },
+  ],
+  languages: [
+    { language: { name: 'Français' } },
   ],
 };
 
@@ -69,7 +76,7 @@ describe('Profile Smoke Test', () => {
 
     // 2. Récupération du profil (Initial)
     const getRes = await request(app)
-      .get('/api/users')
+      .get('/api/users/me')
       .set('Cookie', cookie);
     
     expect(getRes.status).toBe(200);
@@ -91,7 +98,7 @@ describe('Profile Smoke Test', () => {
 
     // 4. Vérification finale
     const finalRes = await request(app)
-      .get('/api/users')
+      .get('/api/users/me')
       .set('Cookie', cookie);
     
     expect(finalRes.status).toBe(200);

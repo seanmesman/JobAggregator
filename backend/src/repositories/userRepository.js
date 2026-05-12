@@ -60,6 +60,7 @@ export async function emailExists(email) {
     });
     return count > 0;
 }
+
 /**
  * Met à jour les informations de base d'un utilisateur, ses compétences et ses langues.
  * @param {number} userId

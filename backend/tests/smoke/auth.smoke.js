@@ -6,12 +6,18 @@ const mockUser = {
   id: 1,
   email: 'auth-test@example.com',
   password: 'hashed_password',
+  firstName: 'Test',
+  lastName: 'User',
   role: 'user',
+  skills: [],
+  languages: [],
+  created_at: new Date(),
 };
 
 jest.unstable_mockModule('../../src/repositories/userRepository.js', () => ({
   findByEmail: jest.fn().mockResolvedValue(mockUser),
   findById: jest.fn().mockResolvedValue(mockUser),
+  findByIdWithSkills: jest.fn().mockResolvedValue(mockUser),
   createUser: jest.fn().mockResolvedValue(mockUser),
   emailExists: jest.fn().mockResolvedValue(false),
   deleteMany: jest.fn().mockResolvedValue({ count: 1 }),
@@ -54,10 +60,10 @@ describe('Auth Smoke Test', () => {
 
     // 3. Vérification de la session (Me)
     const meRes = await request(app)
-      .get('/api/auth/me')
+      .get('/api/users/me')
       .set('Cookie', loginCookie);
     
     expect(meRes.status).toBe(200);
-    expect(meRes.body.user.email).toBe(testUser.email);
+    expect(meRes.body.email).toBe(testUser.email);
   });
 });

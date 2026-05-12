@@ -81,6 +81,8 @@ export async function getKnownExternalIds(source) {
     });
     return new Set(rows.map((r) => r.external_id));
 }
+
+
 export async function getOffersByScore(profileEmbedding, offset, limit = 20, filters = {}) {
     const vectorStr = `[${profileEmbedding.join(',')}]`;
 
