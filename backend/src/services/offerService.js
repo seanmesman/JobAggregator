@@ -56,3 +56,19 @@ export async function getOfferById(userId, offerId) {
 
     return hasEmbedding ? await offerRepo.findOfferByIdWithScore(offerId, profileEmbedding) : await offerRepo.findOfferById(offerId);
 }
+
+export async function saveOffer(userId, offerId) {
+    // Vérifier que l'offre existe
+    const offer = await offerRepo.findOfferById(offerId);
+    if (!offer) {
+        throw new Error('Offer not found');
+    }
+
+    // Vérifier si l'offre est déjà sauvegardée
+    const alreadySaved = await offerRepo.isSavedOffer(userId, offerId);
+    if (alreadySaved) {
+        throw new Error('Offer already saved');
+    }
+
+    return offerRepo.saveOfferForUser(userId, offerId);
+}
