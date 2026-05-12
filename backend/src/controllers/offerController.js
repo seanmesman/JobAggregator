@@ -57,7 +57,7 @@ export async function saveOffer(req, res) {
         const savedOffer = await offerService.saveOffer(userId, offerId);
         res.status(201).json({
             message: 'Offer saved successfully',
-            data: savedOffer
+            data: savedOffer,
         });
     } catch (error) {
         if (error.message === 'Offer not found') {

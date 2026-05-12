@@ -35,7 +35,9 @@ export async function listOffers(userId, query) {
     const hasEmbedding = Array.isArray(profileEmbedding) && profileEmbedding.length > 0;
 
     // Si l'utilisateur a un profil, on trie par score (IA) directement en base de données
-    const offers = hasEmbedding ? await offerRepo.getOffersByScore(profileEmbedding, offset, limit, query) : await offerRepo.getOffersByDate(offset, limit, query);
+    const offers = hasEmbedding
+        ? await offerRepo.getOffersByScore(profileEmbedding, userId, offset, limit, query)
+        : await offerRepo.getOffersByDate(userId, offset, limit, query);
 
     const total = await offerRepo.countActiveOffers(query, profileEmbedding);
 

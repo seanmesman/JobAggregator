@@ -71,6 +71,8 @@ export async function upsertOffer(offer, embedding) {
                 });
             }
         }
+
+        return savedOffer;
     });
 }
 
@@ -81,7 +83,6 @@ export async function getKnownExternalIds(source) {
     });
     return new Set(rows.map((r) => r.external_id));
 }
-
 
 export async function getOffersByScore(profileEmbedding, offset, limit = 20, filters = {}) {
     const vectorStr = `[${profileEmbedding.join(',')}]`;
@@ -167,108 +168,117 @@ export async function countActiveOffers(filters = {}, profileEmbedding = null) {
         // On pourrait choisir de retourner 0 ou d'ignorer le filtre. Ici on l'ignore (comportement actuel).
     }
 
-    const result = await prisma.$queryRawUnsafe(
-        `SELECT COUNT(DISTINCT o.id)::int AS total FROM offers o WHERE o.is_active = true ${finalWhere}`,
-        ...finalParams,
-    );
-    return Number(result[0].total);
+    const allParams = [...finalParams];
+
+    return prisma.$queryRawUnsafe(
+        `
+    SELECT COUNT(DISTINCT o.id) as count
+    FROM offers o
+    LEFT JOIN offer_skills os ON o.id = os.offer_id
+    LEFT JOIN skills s ON os.skill_id = s.id
+    WHERE o.is_active = true ${finalWhere}
+  `,
+        ...allParams,
+    ).then((rows) => parseInt(rows[0].count));
 }
 
-function buildWhereClause(filters, startIdx = 1, alias = '') {
-    const prefix = alias ? `${alias}.` : '';
-    let whereClause = '';
-    const params = [];
-    let paramIdx = startIdx;
-
-    if (filters.search) {
-        whereClause += ` AND (${prefix}title ILIKE $${paramIdx} OR ${prefix}company ILIKE $${paramIdx})`;
-        params.push(`%${filters.search}%`);
-        paramIdx++;
-    }
-    if (filters.contractType) {
-        whereClause += ` AND ${prefix}contract_type = $${paramIdx}`;
-        params.push(filters.contractType);
-        paramIdx++;
-    }
-    if (filters.location) {
-        whereClause += ` AND ${prefix}location ILIKE $${paramIdx}`;
-        params.push(`%${filters.location}%`);
-        paramIdx++;
-    }
-    if (filters.source) {
-        whereClause += ` AND ${prefix}source = $${paramIdx}`;
-        params.push(filters.source);
-        paramIdx++;
-    }
-    if (filters.salaryMin) {
-        // L'offre doit pouvoir atteindre au moins le minimum demandé
-        whereClause += ` AND COALESCE(${prefix}salary_max, ${prefix}salary_min) >= $${paramIdx}`;
-        params.push(filters.salaryMin);
-        paramIdx++;
-    }
-    if (filters.salaryMax) {
-        // Le début de la fourchette de l'offre doit être inférieur ou égal au max demandé
-        whereClause += ` AND COALESCE(${prefix}salary_min, ${prefix}salary_max) <= $${paramIdx}`;
-        params.push(filters.salaryMax);
-        paramIdx++;
-    }
-
-    if (filters.workMode) {
-        if (filters.workMode === 'Full Remote') {
-            whereClause += ` AND (${prefix}description ILIKE $${paramIdx} OR ${prefix}description ILIKE $${paramIdx + 1})`;
-            params.push('%remote%', '%télétravail%');
-            paramIdx += 2;
-        } else if (filters.workMode === 'Hybride') {
-            whereClause += ` AND ${prefix}description ILIKE $${paramIdx}`;
-            params.push('%hybride%');
-            paramIdx++;
-        } else if (filters.workMode === 'Présentiel') {
-            whereClause += ` AND (${prefix}description IS NULL OR NOT (${prefix}description ILIKE $${paramIdx} OR ${prefix}description ILIKE $${paramIdx + 1}))`;
-            params.push('%remote%', '%télétravail%');
-            paramIdx += 2;
-        }
-    }
-
-    return { whereClause, params };
+export async function findOfferById(offerId) {
+    return prisma.$queryRawUnsafe(
+        `
+    SELECT
+      o.id, o.title, o.company, o.location, o.contract_type,
+      o.salary_max, o.published_at, o.source, o.description,
+      COALESCE(ARRAY_AGG(s.name) FILTER (WHERE s.name IS NOT NULL), '{}') AS skills
+    FROM offers o
+    LEFT JOIN offer_skills os ON o.id = os.offer_id
+    LEFT JOIN skills s ON os.skill_id = s.id
+    WHERE o.id = $1 AND o.is_active = true
+    GROUP BY o.id
+  `,
+        offerId,
+    ).then((rows) => rows[0] || null);
 }
 
 export async function findOfferByIdWithScore(offerId, profileEmbedding) {
     const vectorStr = `[${profileEmbedding.join(',')}]`;
 
-    const result = await prisma.$queryRaw`
+    return prisma.$queryRawUnsafe(
+        `
     SELECT
       o.id, o.title, o.company, o.location, o.contract_type,
-      o.salary_min, o.salary_max, o.description, o.published_at,
-      o.source,
-      (1 - (o.offer_embedding <=> ${vectorStr}::vector)) AS score,
+      o.salary_max, o.published_at, o.source, o.description,
+      (1 - (o.offer_embedding <=> $1::vector)) AS score,
       COALESCE(ARRAY_AGG(s.name) FILTER (WHERE s.name IS NOT NULL), '{}') AS skills
     FROM offers o
     LEFT JOIN offer_skills os ON o.id = os.offer_id
     LEFT JOIN skills s ON os.skill_id = s.id
-    WHERE o.id = ${offerId} AND o.is_active = true
-    GROUP BY o.id;
-  `;
-
-    return result[0] ?? null;
+    WHERE o.id = $2 AND o.is_active = true
+    GROUP BY o.id
+  `,
+        vectorStr,
+        offerId,
+    ).then((rows) => rows[0] || null);
 }
 
-export async function findOfferById(offerId) {
-    return prisma.offer
-        .findFirst({
-            where: { id: offerId, is_active: true },
-            include: {
-                skills: {
-                    include: {
-                        skill: true,
-                    },
-                },
+// Fonctions pour la sauvegarde d'offres
+export async function saveOfferForUser(userId, offerId) {
+    return prisma.savedOffer.create({
+        data: {
+            user_id: userId,
+            offer_id: offerId,
+        },
+        include: {
+            offer: true,
+            user: true,
+        },
+    });
+}
+
+export async function isSavedOffer(userId, offerId) {
+    return prisma.savedOffer.findUnique({
+        where: {
+            user_id_offer_id: {
+                user_id: userId,
+                offer_id: offerId,
             },
-        })
-        .then((offer) => {
-            if (!offer) return null;
-            return {
-                ...offer,
-                skills: offer.skills.map((os) => os.skill.name),
-            };
-        });
+        },
+    });
+}
+
+// Fonction utilitaire pour construire les clauses WHERE
+function buildWhereClause(filters, startIdx, tableAlias = 'o') {
+    let whereClause = '';
+    const params = [];
+    let idx = startIdx;
+
+    if (filters.location) {
+        whereClause += ` AND ${tableAlias}.location ILIKE $${idx}`;
+        params.push(`%${filters.location}%`);
+        idx++;
+    }
+
+    if (filters.contract_type) {
+        whereClause += ` AND ${tableAlias}.contract_type = $${idx}`;
+        params.push(filters.contract_type);
+        idx++;
+    }
+
+    if (filters.company) {
+        whereClause += ` AND ${tableAlias}.company ILIKE $${idx}`;
+        params.push(`%${filters.company}%`);
+        idx++;
+    }
+
+    if (filters.skills && Array.isArray(filters.skills) && filters.skills.length > 0) {
+        const skillConditions = filters.skills.map((_, i) => `$${idx + i}`).join(',');
+        whereClause += ` AND EXISTS (
+      SELECT 1 FROM offer_skills os2
+      INNER JOIN skills s2 ON os2.skill_id = s2.id
+      WHERE os2.offer_id = ${tableAlias}.id AND s2.name = ANY(ARRAY[${skillConditions}])
+    )`;
+        params.push(...filters.skills);
+        idx += filters.skills.length;
+    }
+
+    return { whereClause, params };
 }
