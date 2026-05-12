@@ -245,6 +245,16 @@ export async function isSavedOffer(userId, offerId) {
     });
 }
 
+export async function unsaveOfferForUser(userId, offerId) {
+    const result = await prisma.savedOffer.deleteMany({
+        where: {
+            user_id: userId,
+            offer_id: offerId,
+        },
+    });
+    return result.count;
+}
+
 // Fonction utilitaire pour construire les clauses WHERE
 function buildWhereClause(filters, startIdx, tableAlias = 'o') {
     let whereClause = '';

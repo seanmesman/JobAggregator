@@ -74,3 +74,11 @@ export async function saveOffer(userId, offerId) {
 
     return offerRepo.saveOfferForUser(userId, offerId);
 }
+
+export async function unsaveOffer(userId, offerId) {
+    const deletedCount = await offerRepo.unsaveOfferForUser(userId, offerId);
+    if (!deletedCount) {
+        throw new Error('Saved offer not found');
+    }
+    return deletedCount;
+}
