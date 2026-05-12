@@ -27,6 +27,23 @@
     --topbar-height: 64px;
 }
 
+:root.dark-mode {
+    --black: #fff;
+    --white: #1a1a1a;
+    --gray-50: #2a2a2a;
+    --gray-100: #262626;
+    --gray-200: #3a3a3a;
+    --gray-300: #4a4a4a;
+    --gray-500: #aaa;
+    --gray-700: #ccc;
+    --green-bg: #1b5e20;
+    --green-text: #81c784;
+    --orange-bg: #e65100;
+    --orange-text: #ffb74d;
+    --red-bg: #b71c1c;
+    --red-text: #ef5350;
+}
+
 body {
     font-family: var(--font);
     background: var(--gray-100);
@@ -125,6 +142,24 @@ body {
     font-family: var(--font);
 }
 
+.theme-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--gray-100);
+    color: var(--black);
+    border: none;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.theme-toggle:hover {
+    background: var(--gray-200);
+}
+
 /* PAGE SCROLL */
 .page-scroll {
     flex: 1;
@@ -199,6 +234,28 @@ body {
     justify-content: center;
     background: var(--gray-100);
     padding: 32px 16px;
+    position: relative;
+}
+
+.auth-theme-toggle {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--gray-100);
+    color: var(--black);
+    border: none;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+.auth-theme-toggle:hover {
+    background: var(--gray-200);
 }
 
 .auth-card {
