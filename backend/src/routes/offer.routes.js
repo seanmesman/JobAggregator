@@ -6,6 +6,7 @@ const router = Router();
 
 router.get('/', requireAuth, offerController.listOffers);
 router.get('/:id', requireAuth, offerController.getOfferById);
+router.post('/:id/save', requireAuth, offerController.saveOffer);
 router.post('/save', requireAuth, offerController.saveOffer);
 
 export default router;

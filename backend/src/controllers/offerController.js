@@ -47,7 +47,7 @@ export async function getOfferById(req, res) {
 
 export async function saveOffer(req, res) {
     try {
-        const offerId = Number(req.body.offerId);
+        const offerId = Number(req.params.id ?? req.body.offerId);
         const userId = req.user.id;
 
         if (!Number.isInteger(offerId) || offerId <= 0) {
