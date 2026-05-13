@@ -1,6 +1,4 @@
 import { prisma } from '../db/index.js';
-import { logAction, AUDIT_ACTIONS } from './auditService.js';
-
 
 //  USERS
 // ─────────────────────────────────────────────────────────────────────────────
@@ -77,15 +75,7 @@ export async function getUserById(id) {
     return user;
 }
 
-/**
- * Change le rôle d'un utilisateur.
- * Règle métier : un admin ne peut pas modifier son propre rôle (anti-lockout).
- *
- * @param {string|number} id        id de la cible
- * @param {string} newRole          'user' | 'admin'
- * @param {{id: number, ip?: string}} actor
- */
-export async function changeUserRole(id, newRole, actor) {
+export async function changeUserRole(id, newRole, requesterId) {
     const userId = parseInt(id, 10);
     if (Number.isNaN(userId)) {
         const err = new Error('Id utilisateur invalide');
@@ -93,20 +83,20 @@ export async function changeUserRole(id, newRole, actor) {
         throw err;
     }
 
-    if (userId === actor.id) {
+    if (userId === requesterId) {
         const err = new Error('Vous ne pouvez pas modifier votre propre rôle');
         err.statusCode = 403;
         throw err;
     }
 
-    const before = await prisma.user.findUnique({ where: { id: userId } });
-    if (!before) {
+    const exists = await prisma.user.findUnique({ where: { id: userId } });
+    if (!exists) {
         const err = new Error('Utilisateur introuvable');
         err.statusCode = 404;
         throw err;
     }
 
-    const user = await prisma.user.update({
+    return prisma.user.update({
         where: { id: userId },
         data: { role: newRole },
         select: {
@@ -117,24 +107,9 @@ export async function changeUserRole(id, newRole, actor) {
             role: true,
         },
     });
-
-    logAction({
-        userId: actor.id,
-        action: AUDIT_ACTIONS.USER_ROLE_CHANGED,
-        targetType: 'user',
-        targetId: user.id,
-        metadata: {
-            target_email: user.email,
-            old_role: before.role,
-            new_role: user.role,
-        },
-        ip: actor.ip,
-    });
-
-    return user;
 }
 
-export async function deleteUser(id, actor) {
+export async function deleteUser(id, requesterId) {
     const userId = parseInt(id, 10);
     if (Number.isNaN(userId)) {
         const err = new Error('Id utilisateur invalide');
@@ -142,35 +117,22 @@ export async function deleteUser(id, actor) {
         throw err;
     }
 
-    if (userId === actor.id) {
+    if (userId === requesterId) {
         const err = new Error('Vous ne pouvez pas supprimer votre propre compte');
         err.statusCode = 403;
         throw err;
     }
 
-    const target = await prisma.user.findUnique({ where: { id: userId } });
-    if (!target) {
+    const exists = await prisma.user.findUnique({ where: { id: userId } });
+    if (!exists) {
         const err = new Error('Utilisateur introuvable');
         err.statusCode = 404;
         throw err;
     }
 
     await prisma.user.delete({ where: { id: userId } });
-
-    logAction({
-        userId: actor.id,
-        action: AUDIT_ACTIONS.USER_DELETED,
-        targetType: 'user',
-        targetId: target.id,
-        metadata: {
-            target_email: target.email,
-            target_role: target.role,
-        },
-        ip: actor.ip,
-    });
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 //  OFFERS
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -223,7 +185,7 @@ export async function listOffers({ page = 1, limit = 20, search, isActive }) {
     };
 }
 
-export async function toggleOfferActive(id, isActive, actor) {
+export async function toggleOfferActive(id, isActive) {
     const offerId = parseInt(id, 10);
     if (Number.isNaN(offerId)) {
         const err = new Error("Id d'offre invalide");
@@ -231,14 +193,14 @@ export async function toggleOfferActive(id, isActive, actor) {
         throw err;
     }
 
-    const before = await prisma.offer.findUnique({ where: { id: offerId } });
-    if (!before) {
+    const exists = await prisma.offer.findUnique({ where: { id: offerId } });
+    if (!exists) {
         const err = new Error('Offre introuvable');
         err.statusCode = 404;
         throw err;
     }
 
-    const offer = await prisma.offer.update({
+    return prisma.offer.update({
         where: { id: offerId },
         data: { is_active: isActive },
         select: {
@@ -248,24 +210,9 @@ export async function toggleOfferActive(id, isActive, actor) {
             is_active: true,
         },
     });
-
-    logAction({
-        userId: actor.id,
-        action: isActive ? AUDIT_ACTIONS.OFFER_ACTIVATED : AUDIT_ACTIONS.OFFER_DEACTIVATED,
-        targetType: 'offer',
-        targetId: offer.id,
-        metadata: {
-            title: offer.title,
-            company: offer.company,
-            previous: before.is_active,
-        },
-        ip: actor.ip,
-    });
-
-    return offer;
 }
 
-export async function deleteOffer(id, actor) {
+export async function deleteOffer(id) {
     const offerId = parseInt(id, 10);
     if (Number.isNaN(offerId)) {
         const err = new Error("Id d'offre invalide");
@@ -273,30 +220,16 @@ export async function deleteOffer(id, actor) {
         throw err;
     }
 
-    const target = await prisma.offer.findUnique({ where: { id: offerId } });
-    if (!target) {
+    const exists = await prisma.offer.findUnique({ where: { id: offerId } });
+    if (!exists) {
         const err = new Error('Offre introuvable');
         err.statusCode = 404;
         throw err;
     }
 
     await prisma.offer.delete({ where: { id: offerId } });
-
-    logAction({
-        userId: actor.id,
-        action: AUDIT_ACTIONS.OFFER_DELETED,
-        targetType: 'offer',
-        targetId: target.id,
-        metadata: {
-            title: target.title,
-            company: target.company,
-            source: target.source,
-        },
-        ip: actor.ip,
-    });
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
 //  INGESTION
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -307,7 +240,7 @@ const ingestionState = {
     lastError: null,
 };
 
-export async function triggerIngestion(actor) {
+export async function triggerIngestion() {
     if (ingestionState.status === 'running') {
         const err = new Error('Une ingestion est déjà en cours');
         err.statusCode = 409;
@@ -316,15 +249,6 @@ export async function triggerIngestion(actor) {
 
     ingestionState.status = 'running';
     const startedAt = new Date();
-
-    logAction({
-        userId: actor.id,
-        action: AUDIT_ACTIONS.INGESTION_TRIGGERED,
-        targetType: 'ingestion',
-        targetId: null,
-        metadata: { started_at: startedAt.toISOString() },
-        ip: actor.ip,
-    });
 
     setImmediate(async () => {
         try {
