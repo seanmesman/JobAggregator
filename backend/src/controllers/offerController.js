@@ -69,3 +69,22 @@ export async function saveOffer(req, res) {
         res.status(500).json({ error: 'Internal Server Error' });
     }
 }
+
+export async function unsaveOffer(req, res) {
+    try {
+        const offerId = Number(req.params.id);
+        const userId = req.user.id;
+
+        if (!Number.isInteger(offerId) || offerId <= 0) {
+            return res.status(400).json({ error: 'offerId must be a positive integer' });
+        }
+
+        await offerService.unsaveOffer(userId, offerId);
+        res.status(200).json({ message: 'Offer unsaved successfully' });
+    } catch (error) {
+        if (error.message === 'Saved offer not found') {
+            return res.status(404).json({ error: 'Saved offer not found' });
+        }
+        res.status(500).json({ error: 'Internal Server Error' });
+    }
+}
