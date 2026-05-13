@@ -60,7 +60,7 @@ export async function getOfferById(userId, offerId) {
 }
 
 export async function getSavedOffers(userId) {
-    return offferRepo.getSavedOffersForUser(userId);
+    return offerRepo.getSavedOffersForUser(userId);
 }
 
 export async function saveOffer(userId, offerId) {

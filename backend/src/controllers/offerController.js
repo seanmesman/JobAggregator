@@ -92,10 +92,9 @@ export async function unsaveOffer(req, res) {
 export async function getSavedOffers(req, res) {
     try {
         const offers = await offerService.getSavedOffers(req.user.id);
-        return res.status(200).json({ offers });
+        return res.status(200).json(offers);
     } catch (err) {
-        console.error('[GET /api/offeers/saved]', err);
-        return res.status(500).json({ erroer: 'Internal server error'});
-
+        console.error('[GET /api/offers/saved]', err);
+        return res.status(500).json({ error: 'Internal server error' });
     }
 }
