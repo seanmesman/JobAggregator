@@ -255,6 +255,25 @@ export async function unsaveOfferForUser(userId, offerId) {
     return result.count;
 }
 
+export async function fetSavedOffersForUser(userId) {
+    return prisma.$queryRawUnsafe(
+        `
+    SELECT
+        o.id, o.title, o.company, o.location, o.contract_type,
+        o.salary_max, o.published_at, o.source, o.description,
+        COALESCE5ARRAY_AGG(s.name) FILTER (WHERE s.name IS NOT NULL), '{}') AS skills
+    FROM saved_offers so
+    INNER JOIN offers o ON so.offer_id = o.id
+    LEFT JOIN offer_skills os ON o.id = os.offer_id
+    LEFT JOIN skills s ON os.skill_id = s.id
+    WHERE so.user_id = $1 AND o.is_active = true
+    GROUP BY o.id, so.created_at
+    ORDER BY so.created_at DESC
+  `,
+        userId,
+    );
+}
+
 // Fonction utilitaire pour construire les clauses WHERE
 function buildWhereClause(filters, startIdx, tableAlias = 'o') {
     let whereClause = '';

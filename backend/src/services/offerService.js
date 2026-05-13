@@ -59,6 +59,10 @@ export async function getOfferById(userId, offerId) {
     return hasEmbedding ? await offerRepo.findOfferByIdWithScore(offerId, profileEmbedding) : await offerRepo.findOfferById(offerId);
 }
 
+export async function getSavedOffers(userId) {
+    return offferRepo.getSavedOffersForUser(userId);
+}
+
 export async function saveOffer(userId, offerId) {
     // Vérifier que l'offre existe
     const offer = await offerRepo.findOfferById(offerId);
