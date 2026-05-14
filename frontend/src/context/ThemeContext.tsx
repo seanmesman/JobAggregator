@@ -3,6 +3,8 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 interface ThemeContextType {
     isDark: boolean;
     toggleTheme: () => void;
+    isDyslexic: boolean;
+    toggleDyslexic: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -11,6 +13,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const [isDark, setIsDark] = useState(() => {
         const saved = localStorage.getItem('theme');
         return saved ? saved === 'dark' : false;
+    });
+
+    const [isDyslexic, setIsDyslexic] = useState(() => {
+        const saved = localStorage.getItem('dyslexic');
+        return saved ? saved === 'true' : false;
     });
 
     useEffect(() => {
@@ -22,9 +29,19 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         }
     }, [isDark]);
 
-    const toggleTheme = () => setIsDark(!isDark);
+    useEffect(() => {
+        localStorage.setItem('dyslexic', isDyslexic.toString());
+        if (isDyslexic) {
+            document.body.classList.add('dyslexic-mode');
+        } else {
+            document.body.classList.remove('dyslexic-mode');
+        }
+    }, [isDyslexic]);
 
-    return <ThemeContext.Provider value={{ isDark, toggleTheme }}>{children}</ThemeContext.Provider>;
+    const toggleTheme = () => setIsDark(!isDark);
+    const toggleDyslexic = () => setIsDyslexic(!isDyslexic);
+
+    return <ThemeContext.Provider value={{ isDark, toggleTheme, isDyslexic, toggleDyslexic }}>{children}</ThemeContext.Provider>;
 }
 
 export function useTheme() {

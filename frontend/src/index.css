@@ -160,6 +160,26 @@ body {
     background: var(--gray-200);
 }
 
+.dyslexic-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 14px;
+    border-radius: 50px;
+    background: var(--gray-100);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--black);
+    border: none;
+    cursor: pointer;
+    font-family: var(--font);
+    transition: background 0.15s;
+}
+
+.dyslexic-toggle:hover {
+    background: var(--gray-200);
+}
+
 /* PAGE SCROLL */
 .page-scroll {
     flex: 1;
@@ -255,6 +275,29 @@ body {
 }
 
 .auth-theme-toggle:hover {
+    background: var(--gray-200);
+}
+
+.auth-dyslexic-toggle {
+    position: absolute;
+    top: 24px;
+    right: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 14px;
+    border-radius: 50px;
+    background: var(--gray-100);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--black);
+    border: none;
+    cursor: pointer;
+    font-family: var(--font);
+    transition: background 0.15s;
+}
+
+.auth-dyslexic-toggle:hover {
     background: var(--gray-200);
 }
 
@@ -577,6 +620,11 @@ body {
     font-size: 13px;
     font-weight: 500;
     margin-bottom: 12px;
+}
+
+/* MODE DYSLEXIE */
+body.dyslexic-mode * {
+    font-family: 'OpenDyslexic', sans-serif !important;
 }
 
 /* BUTTONS */
