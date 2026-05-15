@@ -6,7 +6,7 @@ import { useTheme } from '../context/ThemeContext';
 
 export function LoginPage() {
     const { login } = useAuth();
-    const { isDark, toggleTheme } = useTheme();
+    const { isDark, toggleTheme, isDyslexic, toggleDyslexic } = useTheme();
     const navigate = useNavigate();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -48,6 +48,9 @@ export function LoginPage() {
                         <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
                     </svg>
                 )}
+            </button>
+            <button className="auth-dyslexic-toggle" onClick={toggleDyslexic} title="Mode dyslexie">
+                Mode dyslexie {isDyslexic ? 'ON' : 'OFF'}
             </button>
             <div className="auth-card">
                 <div className="auth-logo">
