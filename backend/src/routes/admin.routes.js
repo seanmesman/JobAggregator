@@ -3,7 +3,7 @@ import multer from 'multer';
 import * as adminController from '../controllers/adminController.js';
 import { requireAuth, requireRole } from '../middlewares/auth.js';
 import { validate } from '../middlewares/validate.js';
-import { changeRoleSchema, toggleOfferActiveSchema } from '../schemas/admin.schemas.js';
+import { changeRoleSchema, toggleOfferActiveSchema } from '../schemas/admin.schema.js';
 
 const router = Router();
 

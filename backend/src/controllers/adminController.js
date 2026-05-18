@@ -3,7 +3,7 @@ import { parse } from 'csv-parse/sync';
 import * as offerRepo from '../repositories/offerRepository.js';
 import { normalizeCSVOffer } from '../services/normalize.js';
 import { processSingleOffer } from '../services/ingestionService.js';
-import * as adminService from '../services/adminService.js';
+import * as adminService from '../services/admin.service.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  IMPORT CSV (existant — non modifié)

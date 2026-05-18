@@ -111,7 +111,8 @@ export async function changeUserRole(id, newRole, requesterId) {
 
 export async function deleteUser(id, requesterId) {
     const userId = parseInt(id, 10);
-    if (Number.isNaN(userId)) {
+    if (Number.isNaN(userId)) {// ─────────────────────────────────────────────────────────────────────────────
+
         const err = new Error('Id utilisateur invalide');
         err.statusCode = 400;
         throw err;
