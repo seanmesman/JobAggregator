@@ -230,7 +230,7 @@ function buildWhereClause(filters, startIdx = 1, alias = '') {
     }
 
     return { whereClause, params };
-    
+
     return prisma.$queryRawUnsafe(
         `
     SELECT COUNT(DISTINCT o.id) as count
@@ -333,5 +333,4 @@ export async function getSavedOffersForUser(userId) {
   `,
         userId,
     );
-}
 }
