@@ -167,9 +167,70 @@ export async function countActiveOffers(filters = {}, profileEmbedding = null) {
         // Si minScore est présent mais pas l'embedding, on ne peut pas filtrer par score
         // On pourrait choisir de retourner 0 ou d'ignorer le filtre. Ici on l'ignore (comportement actuel).
     }
+    const result = await prisma.$queryRawUnsafe(
+        `SELECT COUNT(DISTINCT o.id)::int AS total FROM offers o WHERE o.is_active = true ${finalWhere}`,
+        ...finalParams,
+    );
+    return Number(result[0].total);
+}
 
-    const allParams = [...finalParams];
+function buildWhereClause(filters, startIdx = 1, alias = '') {
+    const prefix = alias ? `${alias}.` : '';
+    let whereClause = '';
+    const params = [];
+    let paramIdx = startIdx;
 
+    if (filters.search) {
+        whereClause += ` AND (${prefix}title ILIKE $${paramIdx} OR ${prefix}company ILIKE $${paramIdx})`;
+        params.push(`%${filters.search}%`);
+        paramIdx++;
+    }
+    if (filters.contractType) {
+        whereClause += ` AND ${prefix}contract_type = $${paramIdx}`;
+        params.push(filters.contractType);
+        paramIdx++;
+    }
+    if (filters.location) {
+        whereClause += ` AND ${prefix}location ILIKE $${paramIdx}`;
+        params.push(`%${filters.location}%`);
+        paramIdx++;
+    }
+    if (filters.source) {
+        whereClause += ` AND ${prefix}source = $${paramIdx}`;
+        params.push(filters.source);
+        paramIdx++;
+    }
+    if (filters.salaryMin) {
+        // L'offre doit pouvoir atteindre au moins le minimum demandé
+        whereClause += ` AND COALESCE(${prefix}salary_max, ${prefix}salary_min) >= $${paramIdx}`;
+        params.push(filters.salaryMin);
+        paramIdx++;
+    }
+    if (filters.salaryMax) {
+        // Le début de la fourchette de l'offre doit être inférieur ou égal au max demandé
+        whereClause += ` AND COALESCE(${prefix}salary_min, ${prefix}salary_max) <= $${paramIdx}`;
+        params.push(filters.salaryMax);
+        paramIdx++;
+    }
+
+    if (filters.workMode) {
+        if (filters.workMode === 'Full Remote') {
+            whereClause += ` AND (${prefix}description ILIKE $${paramIdx} OR ${prefix}description ILIKE $${paramIdx + 1})`;
+            params.push('%remote%', '%télétravail%');
+            paramIdx += 2;
+        } else if (filters.workMode === 'Hybride') {
+            whereClause += ` AND ${prefix}description ILIKE $${paramIdx}`;
+            params.push('%hybride%');
+            paramIdx++;
+        } else if (filters.workMode === 'Présentiel') {
+            whereClause += ` AND (${prefix}description IS NULL OR NOT (${prefix}description ILIKE $${paramIdx} OR ${prefix}description ILIKE $${paramIdx + 1}))`;
+            params.push('%remote%', '%télétravail%');
+            paramIdx += 2;
+        }
+    }
+
+    return { whereClause, params };
+    
     return prisma.$queryRawUnsafe(
         `
     SELECT COUNT(DISTINCT o.id) as count
@@ -273,41 +334,4 @@ export async function getSavedOffersForUser(userId) {
         userId,
     );
 }
-
-// Fonction utilitaire pour construire les clauses WHERE
-function buildWhereClause(filters, startIdx, tableAlias = 'o') {
-    let whereClause = '';
-    const params = [];
-    let idx = startIdx;
-
-    if (filters.location) {
-        whereClause += ` AND ${tableAlias}.location ILIKE $${idx}`;
-        params.push(`%${filters.location}%`);
-        idx++;
-    }
-
-    if (filters.contract_type) {
-        whereClause += ` AND ${tableAlias}.contract_type = $${idx}`;
-        params.push(filters.contract_type);
-        idx++;
-    }
-
-    if (filters.company) {
-        whereClause += ` AND ${tableAlias}.company ILIKE $${idx}`;
-        params.push(`%${filters.company}%`);
-        idx++;
-    }
-
-    if (filters.skills && Array.isArray(filters.skills) && filters.skills.length > 0) {
-        const skillConditions = filters.skills.map((_, i) => `$${idx + i}`).join(',');
-        whereClause += ` AND EXISTS (
-      SELECT 1 FROM offer_skills os2
-      INNER JOIN skills s2 ON os2.skill_id = s2.id
-      WHERE os2.offer_id = ${tableAlias}.id AND s2.name = ANY(ARRAY[${skillConditions}])
-    )`;
-        params.push(...filters.skills);
-        idx += filters.skills.length;
-    }
-
-    return { whereClause, params };
 }
