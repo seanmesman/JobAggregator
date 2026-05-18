@@ -230,17 +230,6 @@ function buildWhereClause(filters, startIdx = 1, alias = '') {
     }
 
     return { whereClause, params };
-
-    return prisma.$queryRawUnsafe(
-        `
-    SELECT COUNT(DISTINCT o.id) as count
-    FROM offers o
-    LEFT JOIN offer_skills os ON o.id = os.offer_id
-    LEFT JOIN skills s ON os.skill_id = s.id
-    WHERE o.is_active = true ${finalWhere}
-  `,
-        ...allParams,
-    ).then((rows) => parseInt(rows[0].count));
 }
 
 export async function findOfferById(offerId) {
