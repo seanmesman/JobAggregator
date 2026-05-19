@@ -76,21 +76,51 @@ export const offersApi = {
 
 // ─── Admin ────────────────────────────────────────────────
 export const adminApi = {
-    getUsers: () => API.get<User[]>('/api/admin/users').then((r) => r.data),
+    // Users
+    getUsers: (params: { page?: number; limit?: number; search?: string; role?: string } = {}) =>
+        API.get<{ 
+            users: User[]; 
+            pagination: { page: number; limit: number; total: number; totalPages: number } 
+        }>('/api/admin/users', { params }).then((r) => r.data),
 
-    updateUser: (id: number, data: Partial<User>) => API.put<User>(`/api/admin/users/${id}`, data).then((r) => r.data),
+    getUser: (id: number) => API.get<{ user: User }>(`/api/admin/users/${id}`).then((r) => r.data),
+
+    updateUserRole: (id: number, role: 'user' | 'admin') => API.put<{ message: string; user: User }>(`/api/admin/users/${id}/role`, { role }).then((r) => r.data),
 
     deleteUser: (id: number) => API.delete(`/api/admin/users/${id}`).then((r) => r.data),
 
-    getOffers: () => API.get<Offer[]>('/api/admin/offers').then((r) => r.data),
+    // Offers
+    getOffers: (params: { page?: number; limit?: number; search?: string; isActive?: boolean } = {}) =>
+        API.get<{ 
+            offers: Offer[]; 
+            pagination: { page: number; limit: number; total: number; totalPages: number } 
+        }>('/api/admin/offers', { params }).then((r) => r.data),
+
+    toggleOfferActive: (id: number, isActive: boolean) =>
+        API.patch<{ message: string; offer: Offer }>(`/api/admin/offers/${id}/active`, { is_active: isActive }).then((r) => r.data),
 
     deleteOffer: (id: number) => API.delete(`/api/admin/offers/${id}`).then((r) => r.data),
 
     importCSV: (file: File) => {
         const formData = new FormData();
         formData.append('file', file);
-        return API.post('/api/admin/offers/import-csv', formData, {
+        return API.post<{ message: string; inserted: number; updated: number; errors: number }>('/api/admin/offers/import-csv', formData, {
             headers: { 'Content-Type': 'multipart/form-data' },
         }).then((r) => r.data);
     },
-};
+
+    // Ingestion
+    triggerIngestion: () =>
+        API.post<{ message: string; stats?: { inserted: number; updated: number; total: number; errors: number } }>('/api/admin/ingest').then((r) => r.data),
+
+    // Stats
+    getStats: () =>
+        API.get<{
+            totalOffers: number;
+            totalUsers: number;
+            activeOffersCount: number;
+            offersPerSource: Record<string, number>;
+            offersPerContractType: Record<string, number>;
+            recentUsers: User[];
+        }>('/api/admin/stats').then((r) => r.data),
+    };

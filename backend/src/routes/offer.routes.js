@@ -5,6 +5,9 @@ import { requireAuth } from '../middlewares/auth.js';
 const router = Router();
 
 router.get('/', requireAuth, offerController.listOffers);
+router.get('/saved', requireAuth, offerController.getSavedOffers);
 router.get('/:id', requireAuth, offerController.getOfferById);
+router.post('/:id/save', requireAuth, offerController.saveOffer);
+router.delete('/:id/save', requireAuth, offerController.unsaveOffer);
 
 export default router;

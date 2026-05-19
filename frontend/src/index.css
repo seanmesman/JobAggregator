@@ -876,12 +876,18 @@ body.dyslexic-mode * {
 /* ADMIN */
 .admin-stats-row {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
     gap: 16px;
     margin-bottom: 24px;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 900px) {
+    .admin-stats-row {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 600px) {
     .admin-stats-row {
         grid-template-columns: 1fr;
     }
@@ -894,6 +900,16 @@ body.dyslexic-mode * {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    transition: transform 0.2s, background 0.2s;
+}
+
+.admin-stat-card[onClick]:hover,
+.admin-stat-card:hover {
+    background: #f0f0f0;
+}
+
+.admin-stat-card:active {
+    transform: scale(0.98);
 }
 
 .admin-stat-num {
@@ -1094,26 +1110,34 @@ body.dyslexic-mode * {
     }
 }
 
-
-
-
+/* ─── DARK MODE OVERRIDES ─── */
 .dark-mode .skill-chip,
-.dark-mode .lang-tag { color: var(--black); }
+.dark-mode .lang-tag,
+.dark-mode .tag { 
+    background: var(--gray-200);
+    color: var(--black); 
+}
 
-.dark-mode .tag { color: var(--gray-700); }
+.dark-mode .tag-contract { 
+    background: var(--black); 
+    color: var(--white); 
+}
 
-.dark-mode .empty-title { color: var(--gray-700); }
-
+.dark-mode .empty-title { color: var(--black); }
 .dark-mode .empty-sub { color: var(--gray-500); }
 
 .dark-mode .admin-row { border-bottom: 1px solid var(--gray-200); }
-
 .dark-mode .admin-row-label { color: var(--black); }
 
 .dark-mode .divider { background: var(--gray-200); }
-
 .dark-mode .job-card { border-color: var(--gray-200); }
+.dark-mode .detail-main, .dark-mode .detail-sidebar { border-color: var(--gray-200); }
 
-.dark-mode .search-input { color: var(--black); }
+.dark-mode .search-input,
+.dark-mode .input-field { 
+    color: var(--black); 
+    background: var(--gray-50); 
+}
 
-.dark-mode .input-field { color: var(--black); }
+.dark-mode .company-logo { background: var(--gray-200); color: var(--black); }
+.dark-mode .back-btn { background: var(--gray-200); color: var(--black); }

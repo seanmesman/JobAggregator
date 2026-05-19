@@ -12,6 +12,7 @@ jest.unstable_mockModule('../../src/repositories/offerRepository.js', () => ({
 }));
 jest.unstable_mockModule('../../src/services/ingestionService.js', () => ({
     processSingleOffer: mockProcessSingleOffer,
+    runIngestion: jest.fn(),
 }));
 
 // Import after mocks so the controller receives the mocked modules
@@ -72,12 +73,14 @@ describe('adminController.importOffersCSV', () => {
             `;NoRef;TestCo;Paris;75001;CDI;2500;2026-05-01;Avantage;Desc`;
 
         mockGetKnownExternalIds.mockResolvedValue(new Set());
+        mockProcessSingleOffer.mockResolvedValue('skipped'); // Le normalizer dans processSingleOffer retournera null
+        
         const req = makeReqWithBuffer(csv);
         const res = makeRes();
 
         await importOffersCSV(req, res);
 
-        expect(mockProcessSingleOffer).toHaveBeenCalledTimes(0);
+        expect(mockProcessSingleOffer).toHaveBeenCalledTimes(1);
         expect(res.status).toHaveBeenCalledWith(200);
         expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ inserted: 0 }));
     });
