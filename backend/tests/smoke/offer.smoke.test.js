@@ -5,24 +5,23 @@ const mockUserId = 1;
 const mockProfileEmbedding = [0.1, 0.2, 0.3];
 
 const mockOfferRepo = {
-  getOffersByScore: jest.fn(),
-  getOffersByDate: jest.fn(),
+  getOffers: jest.fn(),
   countActiveOffers: jest.fn(),
-  findOfferByIdWithScore: jest.fn(),
   findOfferById: jest.fn(),
 };
 
 const mockDb = {
   prisma: {
     $queryRaw: jest.fn(),
-    user: {
-      findUnique: jest.fn(),
-    },
   },
 };
 
 jest.unstable_mockModule('../../src/repositories/offerRepository.js', () => mockOfferRepo);
-jest.unstable_mockModule('../../src/db/index.js', () => mockDb);
+jest.unstable_mockModule('../../src/db/index.js', () => ({
+  default: {},
+  prisma: mockDb.prisma
+}));
+
 jest.unstable_mockModule('jsonwebtoken', () => ({
   default: {
     verify: jest.fn().mockReturnValue({
@@ -45,9 +44,9 @@ describe('Offer Smoke Tests', () => {
     jest.clearAllMocks();
   });
 
-  it('should return paginated offers using score when profile_embedding exists', async () => {
-    mockDb.prisma.$queryRaw.mockResolvedValue([{ profile_embedding: mockProfileEmbedding }]);
-    mockOfferRepo.getOffersByScore.mockResolvedValue([
+  it('should return paginated offers using embedding when profile_embedding exists', async () => {
+    mockDb.prisma.$queryRaw.mockResolvedValue([{ profile_embedding: JSON.stringify(mockProfileEmbedding) }]);
+    mockOfferRepo.getOffers.mockResolvedValue([
       { id: 1, title: 'Dev React', company: 'TechCorp', score: 0.92 },
     ]);
     mockOfferRepo.countActiveOffers.mockResolvedValue(1);
@@ -61,7 +60,7 @@ describe('Offer Smoke Tests', () => {
     expect(res.body.offers).toEqual([
       { id: 1, title: 'Dev React', company: 'TechCorp', score: 0.92 },
     ]);
-    expect(mockOfferRepo.getOffersByScore).toHaveBeenCalledWith(mockProfileEmbedding, 0, 20, expect.any(Object));
+    expect(mockOfferRepo.getOffers).toHaveBeenCalledWith(0, 20, expect.any(Object), mockProfileEmbedding);
   });
 
   it('should return offer detail with score when profile_embedding exists', async () => {
@@ -72,8 +71,8 @@ describe('Offer Smoke Tests', () => {
       score: 0.88,
     };
 
-    mockDb.prisma.$queryRaw.mockResolvedValue([{ profile_embedding: mockProfileEmbedding }]);
-    mockOfferRepo.findOfferByIdWithScore.mockResolvedValue(mockOffer);
+    mockDb.prisma.$queryRaw.mockResolvedValue([{ profile_embedding: JSON.stringify(mockProfileEmbedding) }]);
+    mockOfferRepo.findOfferById.mockResolvedValue(mockOffer);
 
     const res = await request(app)
       .get('/api/offers/123')
@@ -81,6 +80,6 @@ describe('Offer Smoke Tests', () => {
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual(mockOffer);
-    expect(mockOfferRepo.findOfferByIdWithScore).toHaveBeenCalledWith(123, mockProfileEmbedding);
+    expect(mockOfferRepo.findOfferById).toHaveBeenCalledWith(123, mockProfileEmbedding);
   });
 });

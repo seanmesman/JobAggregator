@@ -18,8 +18,12 @@ export function OfferDetailPage() {
         if (!id) return;
         (async () => {
             try {
-                const data = await offersApi.getById(parseInt(id));
-                setOffer(data);
+                const [data, savedOffers] = await Promise.all([
+                    offersApi.getById(parseInt(id)),
+                    offersApi.getSaved().catch(() => []),
+                ]);
+                const isSaved = savedOffers.some((o) => o.id === data.id);
+                setOffer({ ...data, saved: isSaved });
             } catch (err) {
                 console.error(err);
             } finally {
@@ -30,11 +34,13 @@ export function OfferDetailPage() {
 
     const toggleSave = async () => {
         if (!offer) return;
+        const newSaved = !offer.saved;
+        setOffer((o) => (o ? { ...o, saved: newSaved } : o));
         try {
             if (offer.saved) await offersApi.unsaveOffer(offer.id);
             else await offersApi.saveOffer(offer.id);
-            setOffer((o) => (o ? { ...o, saved: !o.saved } : o));
         } catch (err) {
+            setOffer((o) => (o ? { ...o, saved: !newSaved } : o));
             console.error(err);
         }
     };
@@ -87,7 +93,6 @@ export function OfferDetailPage() {
                 </button>
                 <div style={{ fontSize: 18, fontWeight: 700, color: '#000' }}>Détail de l&apos;offre</div>
                 <div style={{ flex: 1 }} />
-                <BookmarkButton saved={offer.saved ?? false} onClick={toggleSave} />
             </div>
 
             {/* Two-column layout on desktop, stacked on mobile */}
@@ -163,13 +168,15 @@ export function OfferDetailPage() {
                                 width: '100%',
                                 justifyContent: 'center',
                                 gap: 8,
-                                border: '1.5px solid #e0e0e0',
+                                border: offer.saved ? '1.5px solid var(--black)' : '1.5px solid var(--gray-200)',
                                 borderRadius: 50,
                                 padding: '10px 0',
                                 fontFamily: 'inherit',
                                 fontSize: 14,
                                 fontWeight: 600,
-                                color: '#555',
+                                color: offer.saved ? 'var(--black)' : 'var(--gray-700)',
+                                background: offer.saved ? 'var(--gray-50)' : 'none',
+                                transition: 'border-color 0.15s, color 0.15s, background 0.15s',
                             }}
                         />
                     </div>
