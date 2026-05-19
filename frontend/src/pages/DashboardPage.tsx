@@ -43,12 +43,24 @@ export function DashboardPage() {
                 salaryMax: salaryMaxFilter || undefined,
             };
 
-            const data = await offersApi.getAll(params);
-            setHasMore(data.offers.length < data.total);
-            setPage(1);
-            setOffers(data.offers);
+            // Fetch both offers and saved offers in parallel
+            const [data, savedOffers] = await Promise.all([
+                offersApi.getAll(params),
+                offersApi.getSaved().catch(() => []), // Continue even if getSaved fails
+            ]);
 
-            if (data.offers.some((o) => (o.score ?? 0) >= 0.9)) {
+            // Enrich offers with saved status
+            const savedIds = new Set(savedOffers.map((o) => o.id));
+            const enrichedOffers = data.offers.map((o) => ({
+                ...o,
+                saved: savedIds.has(o.id),
+            }));
+
+            setHasMore(enrichedOffers.length < data.total);
+            setPage(1);
+            setOffers(enrichedOffers);
+
+            if (enrichedOffers.some((o) => (o.score ?? 0) >= 0.9)) {
                 // Backend returns 0-1 score
                 setShowToast(true);
                 setTimeout(() => setShowToast(false), 4000);
@@ -78,10 +90,21 @@ export function DashboardPage() {
                 salaryMin: salaryFilter || undefined,
                 salaryMax: salaryMaxFilter || undefined,
             };
-            const data = await offersApi.getAll(params);
+
+            const [data, savedOffers] = await Promise.all([
+                offersApi.getAll(params),
+                offersApi.getSaved().catch(() => []),
+            ]);
+
+            const savedIds = new Set(savedOffers.map((o) => o.id));
+            const enrichedOffers = data.offers.map((o) => ({
+                ...o,
+                saved: savedIds.has(o.id),
+            }));
+
             setPage(next);
             setHasMore(next * 20 < data.total);
-            setOffers((prev) => [...prev, ...data.offers]);
+            setOffers((prev) => [...prev, ...enrichedOffers]);
         } catch (err) {
             console.error("[DashboardPage] Erreur lors du chargement de plus d'offres:", err);
         }
@@ -91,7 +114,11 @@ export function DashboardPage() {
         const offer = offers.find((o) => o.id === id);
         if (!offer) return;
         try {
-            // offersApi.unsaveOffer and saveOffer would go here
+            if (offer.saved) {
+                await offersApi.unsaveOffer(id);
+            } else {
+                await offersApi.saveOffer(id);
+            }
             setOffers((prev) => prev.map((o) => (o.id === id ? { ...o, saved: !o.saved } : o)));
         } catch (err) {
             console.error(err);
