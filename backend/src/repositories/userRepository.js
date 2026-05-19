@@ -12,13 +12,24 @@ export async function findByEmail(email) {
 }
 
 /**
- * Trouve un utilisateur par son ID.
+ * Trouve un utilisateur par son ID (sans le mot de passe).
  * @param {number} id - Int (Prisma schema uses Int autoincrement)
  * @returns {Promise<object|null>}
  */
 export async function findById(id) {
     return await prisma.user.findUnique({
         where: { id: parseInt(id) },
+        select: {
+            id: true,
+            email: true,
+            firstName: true,
+            lastName: true,
+            role: true,
+            bio: true,
+            city: true,
+            created_at: true,
+            last_seen_at: true,
+        },
     });
 }
 
@@ -153,12 +164,21 @@ export async function updateProfileEmbedding(userId, vector) {
 }
 
 /**
- * Récupère un utilisateur avec ses compétences et langues liées.
+ * Récupère un utilisateur avec ses compétences et langues liées (sans le mot de passe).
  */
 export async function findByIdWithSkills(id) {
     return await prisma.user.findUnique({
         where: { id: parseInt(id) },
-        include: {
+        select: {
+            id: true,
+            email: true,
+            firstName: true,
+            lastName: true,
+            role: true,
+            bio: true,
+            city: true,
+            created_at: true,
+            last_seen_at: true,
             skills: {
                 include: {
                     skill: true,
