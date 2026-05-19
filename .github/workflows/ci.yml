@@ -99,6 +99,8 @@ jobs:
             - name: Debug Docker Logs on Failure
               if: failure()
               run: |
+                  echo "--- LOGS FRONTEND ---"
+                  docker compose logs frontend
                   echo "--- LOGS BACKEND ---"
                   docker compose logs backend
                   echo "--- LOGS BACKEND-PY ---"
