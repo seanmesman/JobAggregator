@@ -771,12 +771,18 @@ body {
 /* ADMIN */
 .admin-stats-row {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
     gap: 16px;
     margin-bottom: 24px;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 900px) {
+    .admin-stats-row {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 600px) {
     .admin-stats-row {
         grid-template-columns: 1fr;
     }
@@ -789,6 +795,16 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    transition: transform 0.2s, background 0.2s;
+}
+
+.admin-stat-card[onClick]:hover,
+.admin-stat-card:hover {
+    background: #f0f0f0;
+}
+
+.admin-stat-card:active {
+    transform: scale(0.98);
 }
 
 .admin-stat-num {

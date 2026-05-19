@@ -139,16 +139,6 @@ export async function triggerIngestion(req, res) {
     }
 }
 
-export async function getIngestionStatus(req, res) {
-    try {
-        const status = adminService.getIngestionStatus();
-        return res.status(200).json(status);
-    } catch (err) {
-        const code = err.statusCode ?? 500;
-        return res.status(code).json({ error: err.message });
-    }
-}
-
 // ─────────────────────────────────────────────────────────────────────────────
 //  STATS
 // ─────────────────────────────────────────────────────────────────────────────

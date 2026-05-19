@@ -1,4 +1,7 @@
 import { prisma } from '../db/index.js';
+import { runIngestion } from './ingestionService.js';
+
+let isIngesting = false;
 
 //  USERS
 // ─────────────────────────────────────────────────────────────────────────────
@@ -33,7 +36,7 @@ export async function listUsers({ page = 1, limit = 20, search, role }) {
     ]);
 
     return {
-        data,
+        users: data,
         pagination: {
             page: safePage,
             limit: safeLimit,
@@ -111,8 +114,7 @@ export async function changeUserRole(id, newRole, requesterId) {
 
 export async function deleteUser(id, requesterId) {
     const userId = parseInt(id, 10);
-    if (Number.isNaN(userId)) {// ─────────────────────────────────────────────────────────────────────────────
-
+    if (Number.isNaN(userId)) {
         const err = new Error('Id utilisateur invalide');
         err.statusCode = 400;
         throw err;
@@ -144,10 +146,7 @@ export async function listOffers({ page = 1, limit = 20, search, isActive }) {
 
     const where = {};
     if (search) {
-        where.OR = [
-            { title: { contains: search, mode: 'insensitive' } },
-            { company: { contains: search, mode: 'insensitive' } },
-        ];
+        where.OR = [{ title: { contains: search, mode: 'insensitive' } }, { company: { contains: search, mode: 'insensitive' } }];
     }
     if (isActive !== undefined) {
         where.is_active = isActive === 'true' || isActive === true;
@@ -176,7 +175,7 @@ export async function listOffers({ page = 1, limit = 20, search, isActive }) {
     ]);
 
     return {
-        data,
+        offers: data,
         pagination: {
             page: safePage,
             limit: safeLimit,
@@ -234,63 +233,53 @@ export async function deleteOffer(id) {
 //  INGESTION
 // ─────────────────────────────────────────────────────────────────────────────
 
-const ingestionState = {
-    status: 'idle',
-    lastRun: null,
-    lastResult: null,
-    lastError: null,
-};
-
 export async function triggerIngestion() {
-    if (ingestionState.status === 'running') {
+    if (isIngesting) {
         const err = new Error('Une ingestion est déjà en cours');
         err.statusCode = 409;
         throw err;
     }
 
-    ingestionState.status = 'running';
-    const startedAt = new Date();
+    isIngesting = true;
 
-    setImmediate(async () => {
-        try {
-            // const result = await runFullIngestion();
-            const result = { welovedevs: { inserted: 0, updated: 0 }, csv: { inserted: 0, updated: 0 } };
-            ingestionState.status = 'idle';
-            ingestionState.lastRun = new Date();
-            ingestionState.lastResult = result;
-            ingestionState.lastError = null;
-        } catch (err) {
-            ingestionState.status = 'error';
-            ingestionState.lastRun = new Date();
-            ingestionState.lastError = err.message;
-        }
-    });
-
-    return { message: 'Ingestion déclenchée', startedAt };
-}
-
-export function getIngestionStatus() {
-    return { ...ingestionState };
+    try {
+        console.log('[ADMIN] Lancement de l\'ingestion manuelle...');
+        const stats = await runIngestion();
+        console.log(`[ADMIN] Ingestion terminée : ${stats.inserted} insérées, ${stats.updated} mises à jour.`);
+        return { message: 'Ingestion terminée', stats };
+    } catch (err) {
+        console.error(`[ADMIN] Erreur lors de l'ingestion manuelle: ${err.message}`);
+        throw err;
+    } finally {
+        isIngesting = false;
+    }
 }
 
 //  STATS
 // ─────────────────────────────────────────────────────────────────────────────
 
 export async function getStats() {
-    const [totalUsers, totalAdmins, totalOffers, activeOffers] = await Promise.all([
+    const [totalUsers, totalOffers, offersBySource, offersByContract, recentUsers] = await Promise.all([
         prisma.user.count(),
-        prisma.user.count({ where: { role: 'admin' } }),
         prisma.offer.count(),
-        prisma.offer.count({ where: { is_active: true } }),
+        prisma.offer.groupBy({ by: ['source'], _count: { _all: true } }),
+        prisma.offer.groupBy({ by: ['contract_type'], _count: { _all: true } }),
+        prisma.user.findMany({
+            take: 5,
+            orderBy: { created_at: 'desc' },
+            select: { id: true, firstName: true, lastName: true, email: true, role: true, created_at: true },
+        }),
     ]);
 
+    // Transformer le groupBy en Record
+    const offersPerSource = offersBySource.reduce((acc, curr) => ({ ...acc, [curr.source]: curr._count._all }), {});
+    const offersPerContractType = offersByContract.reduce((acc, curr) => ({ ...acc, [curr.contract_type]: curr._count._all }), {});
+
     return {
-        users: { total: totalUsers, admins: totalAdmins },
-        offers: {
-            total: totalOffers,
-            active: activeOffers,
-            inactive: totalOffers - activeOffers,
-        },
-        lastIngestion: ingestionState.lastRun,
+        totalUsers,
+        totalOffers,
+        offersPerSource,
+        offersPerContractType,
+        recentUsers,
     };
 }
