@@ -1,3 +1,4 @@
+import logger from '../logger.js';
 import * as userService from '../services/userService.js';
 
 /**
@@ -39,6 +40,7 @@ export async function updateProfile(req, res) {
 
         // Appel au service pour la logique métier
         const updatedUser = await userService.updateFullProfile(userId, updateData);
+        logger.info({ userId, action: 'update_profile' }, 'Profil mis à jour');
 
         return res.status(200).json({
             id: updatedUser.id,
