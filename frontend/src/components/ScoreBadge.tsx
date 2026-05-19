@@ -8,7 +8,7 @@ export function ScoreBadge({ score, size = 'md' }: ScoreBadgeProps) {
 
     const displayScore = score <= 1 ? Math.round(score * 100) : Math.round(score);
 
-    const color = displayScore >= 70 ? { bg: '#e8f5e9', text: '#2e7d32' } : displayScore >= 40 ? { bg: '#fff3e0', text: '#e65100' } : { bg: '#ffebee', text: '#c62828' };
+    const color = displayScore >= 70 ? { bg: 'var(--green-bg)', text: 'var(--green-text)' } : displayScore >= 40 ? { bg: 'var(--orange-bg)', text: 'var(--orange-text)' } : { bg: 'var(--red-bg)', text: 'var(--red-text)' };
 
     const dimensions = { sm: 38, md: 46, lg: 58 }[size];
     const fontSize = { sm: 11, md: 12, lg: 14 }[size];

@@ -28,20 +28,20 @@
 }
 
 :root.dark-mode {
-    --black: #fff;
+    --black: #f0f0f0;
     --white: #1a1a1a;
-    --gray-50: #2a2a2a;
-    --gray-100: #262626;
+    --gray-50: #242424;
+    --gray-100: #2a2a2a;
     --gray-200: #3a3a3a;
     --gray-300: #4a4a4a;
-    --gray-500: #aaa;
-    --gray-700: #ccc;
+    --gray-500: #999;
+    --gray-700: #bbb;
     --green-bg: #1b5e20;
     --green-text: #81c784;
-    --orange-bg: #e65100;
+    --orange-bg: #7f2d00;
     --orange-text: #ffb74d;
-    --red-bg: #b71c1c;
-    --red-text: #ef5350;
+    --red-bg: #7f1212;
+    --red-text: #ef9a9a;
 }
 
 body {
@@ -1109,3 +1109,35 @@ body.dyslexic-mode * {
         transform: rotate(360deg);
     }
 }
+
+/* ─── DARK MODE OVERRIDES ─── */
+.dark-mode .skill-chip,
+.dark-mode .lang-tag,
+.dark-mode .tag { 
+    background: var(--gray-200);
+    color: var(--black); 
+}
+
+.dark-mode .tag-contract { 
+    background: var(--black); 
+    color: var(--white); 
+}
+
+.dark-mode .empty-title { color: var(--black); }
+.dark-mode .empty-sub { color: var(--gray-500); }
+
+.dark-mode .admin-row { border-bottom: 1px solid var(--gray-200); }
+.dark-mode .admin-row-label { color: var(--black); }
+
+.dark-mode .divider { background: var(--gray-200); }
+.dark-mode .job-card { border-color: var(--gray-200); }
+.dark-mode .detail-main, .dark-mode .detail-sidebar { border-color: var(--gray-200); }
+
+.dark-mode .search-input,
+.dark-mode .input-field { 
+    color: var(--black); 
+    background: var(--gray-50); 
+}
+
+.dark-mode .company-logo { background: var(--gray-200); color: var(--black); }
+.dark-mode .back-btn { background: var(--gray-200); color: var(--black); }
