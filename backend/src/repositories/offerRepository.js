@@ -277,10 +277,6 @@ export async function saveOfferForUser(userId, offerId) {
             user_id: userId,
             offer_id: offerId,
         },
-        include: {
-            offer: true,
-            user: true,
-        },
     });
 }
 
