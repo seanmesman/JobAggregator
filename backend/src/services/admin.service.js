@@ -1,5 +1,6 @@
 import { prisma } from '../db/index.js';
 import { runIngestion } from './ingestionService.js';
+import * as userRepo from '../repositories/userRepository.js';
 
 let isIngesting = false;
 
@@ -54,20 +55,7 @@ export async function getUserById(id) {
         throw err;
     }
 
-    const user = await prisma.user.findUnique({
-        where: { id: userId },
-        select: {
-            id: true,
-            email: true,
-            firstName: true,
-            lastName: true,
-            role: true,
-            bio: true,
-            city: true,
-            created_at: true,
-            last_seen_at: true,
-        },
-    });
+    const user = await userRepo.findById(userId);
 
     if (!user) {
         const err = new Error('Utilisateur introuvable');
@@ -259,9 +247,10 @@ export async function triggerIngestion() {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export async function getStats() {
-    const [totalUsers, totalOffers, offersBySource, offersByContract, recentUsers] = await Promise.all([
+    const [totalUsers, totalOffers, activeOffersCount, offersBySource, offersByContract, recentUsers] = await Promise.all([
         prisma.user.count(),
         prisma.offer.count(),
+        prisma.offer.count({ where: { is_active: true } }),
         prisma.offer.groupBy({ by: ['source'], _count: { _all: true } }),
         prisma.offer.groupBy({ by: ['contract_type'], _count: { _all: true } }),
         prisma.user.findMany({
@@ -278,6 +267,7 @@ export async function getStats() {
     return {
         totalUsers,
         totalOffers,
+        activeOffersCount,
         offersPerSource,
         offersPerContractType,
         recentUsers,

@@ -28,8 +28,6 @@ export async function importOffersCSV(req, res) {
         let updated = 0;
         let errors = 0;
         for (const row of records) {
-            const normalized = normalizeCSVOffer(row);
-            if (!normalized) continue;
             const result = await processSingleOffer(row, knownIds, true, normalizeCSVOffer);
             if (result === 'inserted') inserted++;
             else if (result === 'updated') updated++;
@@ -132,7 +130,7 @@ export async function deleteOffer(req, res) {
 export async function triggerIngestion(req, res) {
     try {
         const result = await adminService.triggerIngestion();
-        return res.status(202).json(result);
+        return res.status(200).json(result);
     } catch (err) {
         const status = err.statusCode ?? 500;
         return res.status(status).json({ error: err.message });

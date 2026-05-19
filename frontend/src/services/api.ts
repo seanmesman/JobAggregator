@@ -118,8 +118,9 @@ export const adminApi = {
         API.get<{
             totalOffers: number;
             totalUsers: number;
+            activeOffersCount: number;
             offersPerSource: Record<string, number>;
             offersPerContractType: Record<string, number>;
             recentUsers: User[];
         }>('/api/admin/stats').then((r) => r.data),
-};
+    };

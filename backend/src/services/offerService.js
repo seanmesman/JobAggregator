@@ -32,12 +32,9 @@ export async function listOffers(userId, query) {
     const user = result[0];
 
     const profileEmbedding = parseEmbedding(user?.profile_embedding);
-    const hasEmbedding = Array.isArray(profileEmbedding) && profileEmbedding.length > 0;
 
-    // Si l'utilisateur a un profil, on trie par score (IA) directement en base de données
-    const offers = hasEmbedding
-        ? await offerRepo.getOffersByScore(profileEmbedding, offset, limit, query)
-        : await offerRepo.getOffersByDate(offset, limit, query);
+    // Unified call to getOffers (handles both score and date sorting)
+    const offers = await offerRepo.getOffers(offset, limit, query, profileEmbedding);
 
     const total = await offerRepo.countActiveOffers(query, profileEmbedding);
 
@@ -54,9 +51,7 @@ export async function getOfferById(userId, offerId) {
     const user = result[0];
 
     const profileEmbedding = parseEmbedding(user?.profile_embedding);
-    const hasEmbedding = Array.isArray(profileEmbedding) && profileEmbedding.length > 0;
-
-    return hasEmbedding ? await offerRepo.findOfferByIdWithScore(offerId, profileEmbedding) : await offerRepo.findOfferById(offerId);
+    return await offerRepo.findOfferById(offerId, profileEmbedding);
 }
 
 export async function getSavedOffers(userId) {

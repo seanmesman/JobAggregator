@@ -84,71 +84,46 @@ export async function getKnownExternalIds(source) {
     return new Set(rows.map((r) => r.external_id));
 }
 
-export async function getOffersByScore(profileEmbedding, offset, limit = 20, filters = {}) {
-    const vectorStr = `[${profileEmbedding.join(',')}]`;
+export async function getOffers(offset, limit = 20, filters = {}, profileEmbedding = null) {
+    const hasEmbedding = Array.isArray(profileEmbedding) && profileEmbedding.length > 0;
+    const vectorStr = hasEmbedding ? `[${profileEmbedding.join(',')}]` : null;
 
-    const { whereClause, params } = buildWhereClause(filters, 2, 'o');
+    // Start index for buildWhereClause depends on whether we have a vector as $1
+    const startIdx = hasEmbedding ? 2 : 1;
+    const { whereClause, params } = buildWhereClause(filters, startIdx, 'o');
 
     let finalWhere = whereClause;
     let finalParams = [...params];
-    let currentIdx = 2 + params.length;
+    let currentIdx = startIdx + params.length;
 
-    if (filters.minScore) {
+    if (filters.minScore && hasEmbedding) {
         const scoreValue = parseFloat(filters.minScore) / 100;
         finalWhere += ` AND (1 - (o.offer_embedding <=> $1::vector)) >= $${currentIdx}`;
         finalParams.push(scoreValue);
         currentIdx++;
     }
 
-    const allParams = [vectorStr, ...finalParams, limit, offset];
+    const allParams = hasEmbedding ? [vectorStr, ...finalParams, limit, offset] : [...finalParams, limit, offset];
     const limitIdx = allParams.length - 1;
     const offsetIdx = allParams.length;
 
-    return prisma.$queryRawUnsafe(
-        `
+    const query = `
     SELECT
       o.id, o.title, o.company, o.location, o.contract_type,
       o.salary_max, o.published_at, o.source, o.description,
-      (1 - (o.offer_embedding <=> $1::vector)) AS score,
+      ${hasEmbedding ? '(1 - (o.offer_embedding <=> $1::vector)) AS score,' : ''}
       COALESCE(ARRAY_AGG(s.name) FILTER (WHERE s.name IS NOT NULL), '{}') AS skills
     FROM offers o
     LEFT JOIN offer_skills os ON o.id = os.offer_id
     LEFT JOIN skills s ON os.skill_id = s.id
     WHERE o.is_active = true ${finalWhere}
-      AND o.offer_embedding IS NOT NULL
+      ${hasEmbedding ? 'AND o.offer_embedding IS NOT NULL' : ''}
     GROUP BY o.id
-    ORDER BY score DESC
+    ORDER BY ${hasEmbedding ? 'score DESC' : 'o.published_at DESC'}
     LIMIT $${limitIdx} OFFSET $${offsetIdx}
-  `,
-        ...allParams,
-    );
-}
+  `;
 
-export async function getOffersByDate(offset, limit = 20, filters = {}) {
-    // Pour getOffersByDate, il n'y a pas de vecteur, donc on commence les filtres à $1
-    const { whereClause, params } = buildWhereClause(filters, 1, 'o');
-
-    // Ordre des paramètres : [...filtres, limit, offset]
-    const allParams = [...params, limit, offset];
-    const limitIdx = allParams.length - 1;
-    const offsetIdx = allParams.length;
-
-    return prisma.$queryRawUnsafe(
-        `
-    SELECT
-      o.id, o.title, o.company, o.location, o.contract_type,
-      o.salary_max, o.published_at, o.source, o.description,
-      COALESCE(ARRAY_AGG(s.name) FILTER (WHERE s.name IS NOT NULL), '{}') AS skills
-    FROM offers o
-    LEFT JOIN offer_skills os ON o.id = os.offer_id
-    LEFT JOIN skills s ON os.skill_id = s.id
-    WHERE o.is_active = true ${whereClause}
-    GROUP BY o.id
-    ORDER BY o.published_at DESC
-    LIMIT $${limitIdx} OFFSET $${offsetIdx}
-  `,
-        ...allParams,
-    );
+    return prisma.$queryRawUnsafe(query, ...allParams);
 }
 
 export async function countActiveOffers(filters = {}, profileEmbedding = null) {
@@ -232,42 +207,26 @@ function buildWhereClause(filters, startIdx = 1, alias = '') {
     return { whereClause, params };
 }
 
-export async function findOfferById(offerId) {
-    return prisma.$queryRawUnsafe(
-        `
+export async function findOfferById(offerId, profileEmbedding = null) {
+    const hasEmbedding = Array.isArray(profileEmbedding) && profileEmbedding.length > 0;
+    const vectorStr = hasEmbedding ? `[${profileEmbedding.join(',')}]` : null;
+
+    const query = `
     SELECT
       o.id, o.title, o.company, o.location, o.contract_type,
       o.salary_max, o.published_at, o.source, o.description,
+      ${hasEmbedding ? '(1 - (o.offer_embedding <=> $1::vector)) AS score,' : ''}
       COALESCE(ARRAY_AGG(s.name) FILTER (WHERE s.name IS NOT NULL), '{}') AS skills
     FROM offers o
     LEFT JOIN offer_skills os ON o.id = os.offer_id
     LEFT JOIN skills s ON os.skill_id = s.id
-    WHERE o.id = $1 AND o.is_active = true
+    WHERE o.id = ${hasEmbedding ? '$2' : '$1'} AND o.is_active = true
     GROUP BY o.id
-  `,
-        offerId,
-    ).then((rows) => rows[0] || null);
-}
+  `;
 
-export async function findOfferByIdWithScore(offerId, profileEmbedding) {
-    const vectorStr = `[${profileEmbedding.join(',')}]`;
+    const params = hasEmbedding ? [vectorStr, offerId] : [offerId];
 
-    return prisma.$queryRawUnsafe(
-        `
-    SELECT
-      o.id, o.title, o.company, o.location, o.contract_type,
-      o.salary_max, o.published_at, o.source, o.description,
-      (1 - (o.offer_embedding <=> $1::vector)) AS score,
-      COALESCE(ARRAY_AGG(s.name) FILTER (WHERE s.name IS NOT NULL), '{}') AS skills
-    FROM offers o
-    LEFT JOIN offer_skills os ON o.id = os.offer_id
-    LEFT JOIN skills s ON os.skill_id = s.id
-    WHERE o.id = $2 AND o.is_active = true
-    GROUP BY o.id
-  `,
-        vectorStr,
-        offerId,
-    ).then((rows) => rows[0] || null);
+    return prisma.$queryRawUnsafe(query, ...params).then((rows) => rows[0] || null);
 }
 
 // Fonctions pour la sauvegarde d'offres

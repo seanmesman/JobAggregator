@@ -11,7 +11,7 @@ export function AdminPage() {
     const navigate = useNavigate();
     const [users, setUsers] = useState<User[]>([]);
     const [offers, setOffers] = useState<Offer[]>([]);
-    const [stats, setStats] = useState<{ totalOffers: number; totalUsers: number } | null>(null);
+    const [stats, setStats] = useState<{ activeOffersCount: number; totalUsers: number } | null>(null);
     const [loading, setLoading] = useState(true);
     const [importing, setImporting] = useState(false);
     const [ingesting, setIngesting] = useState(false);
@@ -27,7 +27,7 @@ export function AdminPage() {
             setUsers(uRes.users);
             setOffers(oRes.offers);
             setTotalOfferPages(oRes.pagination.totalPages);
-            setStats({ totalOffers: sRes.totalOffers, totalUsers: sRes.totalUsers });
+            setStats({ activeOffersCount: sRes.activeOffersCount, totalUsers: sRes.totalUsers });
         } catch (err) {
             console.error(err);
         } finally {
@@ -61,7 +61,7 @@ export function AdminPage() {
         try {
             await adminApi.deleteOffer(id);
             setOffers((prev) => prev.filter((o) => o.id !== id));
-            if (stats) setStats({ ...stats, totalOffers: stats.totalOffers - 1 });
+            if (stats) setStats({ ...stats, activeOffersCount: stats.activeOffersCount - 1 });
         } catch (err) {
             console.error(err);
         }
@@ -123,7 +123,7 @@ export function AdminPage() {
                     <div className="admin-stats-row">
                         <div className="admin-stat-card">
                             <div>
-                                <div className="admin-stat-num">{stats?.totalOffers || 0}</div>
+                                <div className="admin-stat-num">{stats?.activeOffersCount || 0}</div>
                                 <div className="section-label">Offres actives</div>
                             </div>
                             <span className="admin-stat-label">Total</span>
