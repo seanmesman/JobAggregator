@@ -12,6 +12,7 @@ jest.unstable_mockModule('../../src/repositories/offerRepository.js', () => ({
 }));
 jest.unstable_mockModule('../../src/services/ingestionService.js', () => ({
     processSingleOffer: mockProcessSingleOffer,
+    runIngestion: jest.fn(),
 }));
 
 // Import after mocks so the controller receives the mocked modules

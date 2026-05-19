@@ -29,7 +29,6 @@ router.delete('/offers/:id', adminController.deleteOffer);
 
 //  ingestion
 router.post('/ingest', adminController.triggerIngestion);
-router.get('/ingest/status', adminController.getIngestionStatus);
 
 // Stat dashboard
 router.get('/stats', adminController.getStats);
