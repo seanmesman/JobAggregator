@@ -35,7 +35,9 @@ export async function listOffers(userId, query) {
     const hasEmbedding = Array.isArray(profileEmbedding) && profileEmbedding.length > 0;
 
     // Si l'utilisateur a un profil, on trie par score (IA) directement en base de données
-    const offers = hasEmbedding ? await offerRepo.getOffersByScore(profileEmbedding, offset, limit, query) : await offerRepo.getOffersByDate(offset, limit, query);
+    const offers = hasEmbedding
+        ? await offerRepo.getOffersByScore(profileEmbedding, offset, limit, query)
+        : await offerRepo.getOffersByDate(offset, limit, query);
 
     const total = await offerRepo.countActiveOffers(query, profileEmbedding);
 
@@ -55,4 +57,32 @@ export async function getOfferById(userId, offerId) {
     const hasEmbedding = Array.isArray(profileEmbedding) && profileEmbedding.length > 0;
 
     return hasEmbedding ? await offerRepo.findOfferByIdWithScore(offerId, profileEmbedding) : await offerRepo.findOfferById(offerId);
+}
+
+export async function getSavedOffers(userId) {
+    return offerRepo.getSavedOffersForUser(userId);
+}
+
+export async function saveOffer(userId, offerId) {
+    // Vérifier que l'offre existe
+    const offer = await offerRepo.findOfferById(offerId);
+    if (!offer) {
+        throw new Error('Offer not found');
+    }
+
+    // Vérifier si l'offre est déjà sauvegardée
+    const alreadySaved = await offerRepo.isSavedOffer(userId, offerId);
+    if (alreadySaved) {
+        throw new Error('Offer already saved');
+    }
+
+    return offerRepo.saveOfferForUser(userId, offerId);
+}
+
+export async function unsaveOffer(userId, offerId) {
+    const deletedCount = await offerRepo.unsaveOfferForUser(userId, offerId);
+    if (!deletedCount) {
+        throw new Error('Saved offer not found');
+    }
+    return deletedCount;
 }

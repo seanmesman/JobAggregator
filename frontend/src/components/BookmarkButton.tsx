@@ -1,4 +1,6 @@
 import type { MouseEvent, CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
+import { offersApi } from '../services/api';
 
 interface BookmarkButtonProps {
     saved: boolean;
@@ -7,9 +9,30 @@ interface BookmarkButtonProps {
 }
 
 export function BookmarkButton({ saved, onClick, style }: BookmarkButtonProps) {
+    const [localSaved, setLocalSaved] = useState<boolean>(!!saved);
+
+    useEffect(() => {
+        setLocalSaved(!!saved);
+    }, [saved]);
+
+    const handleClick = async (e: MouseEvent) => {
+        // Optimistic UI: toggle immediately
+        setLocalSaved((s) => !s);
+
+        try {
+            const list = await offersApi.getSaved();
+            console.log('[BookmarkButton] saved offers:', list);
+        } catch (err) {
+            console.error('[BookmarkButton] failed to fetch saved offers', err);
+        }
+
+        // Notify parent (still passes event)
+        onClick(e);
+    };
+
     return (
         <button
-            onClick={onClick}
+            onClick={handleClick}
             style={{
                 background: 'none',
                 border: 'none',
@@ -20,9 +43,9 @@ export function BookmarkButton({ saved, onClick, style }: BookmarkButtonProps) {
                 justifyContent: 'center',
                 ...style,
             }}
-            aria-label={saved ? 'Retirer des sauvegardes' : "Sauvegarder l'offre"}
+            aria-label={localSaved ? 'Retirer des sauvegardes' : "Sauvegarder l'offre"}
         >
-            {saved ? (
+            {localSaved ? (
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="#000">
                     <path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2z" />
                 </svg>
