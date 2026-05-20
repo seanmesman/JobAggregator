@@ -1,6 +1,7 @@
 import { prisma } from '../db/index.js';
 import { runIngestion } from './ingestionService.js';
 import * as userRepo from '../repositories/userRepository.js';
+import logger from '../logger.js';
 
 let isIngesting = false;
 
@@ -231,12 +232,12 @@ export async function triggerIngestion() {
     isIngesting = true;
 
     try {
-        console.log('[ADMIN] Lancement de l\'ingestion manuelle...');
+        logger.info({ action: 'manual_ingestion_start' }, "[ADMIN] Lancement de l'ingestion manuelle...");
         const stats = await runIngestion();
-        console.log(`[ADMIN] Ingestion terminée : ${stats.inserted} insérées, ${stats.updated} mises à jour.`);
+        logger.info({ ...stats, action: 'manual_ingestion_end' }, '[ADMIN] Ingestion manuelle terminée');
         return { message: 'Ingestion terminée', stats };
     } catch (err) {
-        console.error(`[ADMIN] Erreur lors de l'ingestion manuelle: ${err.message}`);
+        logger.error({ err: err.message, action: 'manual_ingestion_error' }, "[ADMIN] Erreur lors de l'ingestion manuelle");
         throw err;
     } finally {
         isIngesting = false;

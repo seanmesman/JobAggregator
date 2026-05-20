@@ -1,5 +1,6 @@
 import * as offerRepo from '../repositories/offerRepository.js';
 import { prisma } from '../db/index.js';
+import logger from '../logger.js';
 
 /**
  * Helper to safely parse vector embedding strings.
@@ -62,12 +63,14 @@ export async function saveOffer(userId, offerId) {
     // Vérifier que l'offre existe
     const offer = await offerRepo.findOfferById(offerId);
     if (!offer) {
+        logger.warn({ userId, offerId, action: 'save_favorite_fail', reason: 'not_found' }, 'Tentative de sauvegarde d\'une offre inexistante');
         throw new Error('Offer not found');
     }
 
     // Vérifier si l'offre est déjà sauvegardée
     const alreadySaved = await offerRepo.isSavedOffer(userId, offerId);
     if (alreadySaved) {
+        logger.warn({ userId, offerId, action: 'save_favorite_fail', reason: 'already_saved' }, 'Offre déjà sauvegardée');
         throw new Error('Offer already saved');
     }
 
@@ -77,6 +80,7 @@ export async function saveOffer(userId, offerId) {
 export async function unsaveOffer(userId, offerId) {
     const deletedCount = await offerRepo.unsaveOfferForUser(userId, offerId);
     if (!deletedCount) {
+        logger.warn({ userId, offerId, action: 'unsave_favorite_fail', reason: 'not_found' }, 'Tentative de retrait d\'une offre non sauvegardée');
         throw new Error('Saved offer not found');
     }
     return deletedCount;

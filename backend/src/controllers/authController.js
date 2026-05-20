@@ -1,4 +1,4 @@
-// backend/src/controllers/authController.js
+import logger from '../logger.js';
 import * as authService from '../services/authService.js';
 
 /**
@@ -30,6 +30,7 @@ export async function register(req, res) {
         const { user, token } = await authService.register(email, password, firstName, lastName);
 
         res.cookie('token', token, LOGIN_COOKIE_OPTIONS);
+        logger.info({ userId: user.id, email: user.email, action: 'register' }, 'Nouvel utilisateur inscrit');
 
         return res.status(201).json({
             message: 'Inscription réussie',
@@ -58,6 +59,7 @@ export async function login(req, res) {
         const { user, token } = await authService.login(email, password);
 
         res.cookie('token', token, LOGIN_COOKIE_OPTIONS);
+        logger.info({ userId: user.id, email: user.email, action: 'login' }, 'Connexion réussie');
 
         return res.status(200).json({
             message: 'Connexion réussie',
@@ -80,6 +82,7 @@ export async function login(req, res) {
  */
 export async function logout(req, res) {
     res.clearCookie('token', COOKIE_OPTIONS);
+    logger.info({ action: 'logout' }, 'Déconnexion');
 
     return res.status(200).json({ message: 'Déconnexion réussie' });
 }

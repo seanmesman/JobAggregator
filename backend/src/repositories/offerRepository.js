@@ -1,5 +1,6 @@
 // backend/src/repositories/offerRepository.js
 import { prisma } from '../db/index.js';
+import logger from '../logger.js';
 
 export async function upsertOffer(offer, embedding) {
     const vectorLiteral = embedding ? `[${embedding.join(',')}]` : null;
@@ -41,6 +42,12 @@ export async function upsertOffer(offer, embedding) {
             where: { external_id: offer.external_id },
             select: { id: true },
         });
+
+        logger.info({
+            offerId: savedOffer.id,
+            externalId: offer.external_id,
+            action: 'upsert_offer'
+        }, 'Offre enregistrée/mise à jour');
 
         // 2. Synchronisation des compétences
         if (offer.skills && Array.isArray(offer.skills)) {
@@ -231,12 +238,14 @@ export async function findOfferById(offerId, profileEmbedding = null) {
 
 // Fonctions pour la sauvegarde d'offres
 export async function saveOfferForUser(userId, offerId) {
-    return prisma.savedOffer.create({
+    const saved = await prisma.savedOffer.create({
         data: {
             user_id: userId,
             offer_id: offerId,
         },
     });
+    logger.info({ userId, offerId, action: 'save_favorite' }, 'Offre ajoutée aux favoris');
+    return saved;
 }
 
 export async function isSavedOffer(userId, offerId) {
@@ -257,6 +266,9 @@ export async function unsaveOfferForUser(userId, offerId) {
             offer_id: offerId,
         },
     });
+    if (result.count > 0) {
+        logger.info({ userId, offerId, action: 'unsave_favorite' }, 'Offre retirée des favoris');
+    }
     return result.count;
 }
 
