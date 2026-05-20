@@ -3,6 +3,7 @@ import { fetchAllOffers } from './WeLoveDevsClient.js';
 import { embed } from './embeddingClient.js';
 import { normalizeOffer, buildEmbeddingText } from './normalize.js';
 import * as offerRepo from '../repositories/offerRepository.js';
+import logger from '../logger.js';
 
 /**
  * Traite une seule offre brute : normalisation, embedding (si nouveau), et upsert.
@@ -26,7 +27,7 @@ export async function processSingleOffer(raw, knownIds, withEmbedding = true, no
             try {
                 embedding = await embed(buildEmbeddingText(normalized));
             } catch (err) {
-                console.error(`[ingestion] embedding échoué pour ${normalized.external_id}: ${err.message}`);
+                logger.error({ externalId: normalized.external_id, error: err.message }, '[ingestion] embedding échoué');
             }
         }
 
@@ -38,7 +39,7 @@ export async function processSingleOffer(raw, knownIds, withEmbedding = true, no
         }
         return 'updated';
     } catch (err) {
-        console.error(`[ingestion] échec offre ${normalized.external_id}: ${err.message}`);
+        logger.error({ externalId: normalized.external_id, error: err.message }, '[ingestion] échec offre');
         return 'error';
     }
 }
@@ -63,5 +64,8 @@ export async function runIngestion({ withEmbedding = true, maxPages } = {}) {
         else if (result === 'error') stats.errors += 1;
     }
 
-    return { ...stats, durationMs: Date.now() - startedAt };
+    const durationMs = Date.now() - startedAt;
+    logger.info({ ...stats, durationMs, action: 'ingestion_complete' }, 'Ingestion terminée');
+
+    return { ...stats, durationMs };
 }

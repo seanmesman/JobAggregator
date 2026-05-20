@@ -2,6 +2,7 @@ import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
+import logger from './logger.js';
 
 import authRoutes from './routes/auth.routes.js';
 import userRoutes from './routes/user.routes.js';
@@ -49,7 +50,7 @@ app.use((_req, res) => {
 
 // ─── Gestionnaire d'erreurs global ──────────────────────────────────────────
 app.use((err, _req, res, _next) => {
-    console.error('[APP] Erreur non gérée :', err);
+    logger.error({ err: err.stack || err.message }, '[APP] Erreur non gérée');
     res.status(500).json({ error: 'Erreur interne du serveur' });
 });
 

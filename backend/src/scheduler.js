@@ -1,5 +1,6 @@
 import cron from 'node-cron';
 import { runIngestion } from './services/ingestionService.js';
+import logger from './logger.js';
 
 /**
  * Initialise les tâches planifiées du backend.
@@ -7,27 +8,23 @@ import { runIngestion } from './services/ingestionService.js';
 export function initScheduler() {
     const SCHEDULE = process.env.CRON_SCHEDULE || '0 * * * *';
 
-    console.log(`[SCHEDULER] Initialisation du planning : "${SCHEDULE}"`);
+    logger.info({ schedule: SCHEDULE }, '[SCHEDULER] Initialisation du planning');
 
     // Tâche d'ingestion WeLoveDevs
     cron.schedule(SCHEDULE, async () => {
-        const now = new Date().toLocaleString('fr-FR', {
-            timeZone: 'Europe/Paris',
-        });
-        console.log(`\n[${now}] Début de l'ingestion automatique (Cron interne)`);
+        logger.info({ action: 'cron_start' }, 'Début de l\'ingestion automatique (Cron interne)');
 
         try {
             const stats = await runIngestion();
-            console.log('Ingestion automatique terminée');
-            console.log('Stats:', JSON.stringify(stats));
+            logger.info({ stats, action: 'cron_end' }, 'Ingestion automatique terminée');
         } catch (err) {
-            console.error("Erreur pendant l'ingestion automatique:", err.message);
+            logger.error({ err: err.message, action: 'cron_error' }, 'Erreur pendant l\'ingestion automatique');
         }
     });
 
     // Lancement au démarrage si configuré
     if (process.env.RUN_ON_STARTUP === 'true') {
-        console.log("[SCHEDULER] Lancement d'une ingestion immédiate au démarrage...");
-        runIngestion().catch((err) => console.error('Erreur ingestion initiale:', err.message));
+        logger.info({ action: 'startup_ingestion' }, '[SCHEDULER] Lancement d\'une ingestion immédiate au démarrage...');
+        runIngestion().catch((err) => logger.error({ err: err.message }, 'Erreur ingestion initiale'));
     }
 }
