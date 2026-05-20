@@ -37,7 +37,7 @@ export function OfferCard({ offer, onToggleSave }: OfferCardProps) {
 
             {/* Source tag top-left */}
             <div style={{ position: 'absolute', top: 10, left: 10 }}>
-                <span style={{ fontSize: '10px', background: '#eee', padding: '2px 6px', borderRadius: '4px', color: '#666', fontWeight: 600 }}>
+                <span style={{ fontSize: '10px', background: 'var(--gray-200)', padding: '2px 6px', borderRadius: '4px', color: 'var(--gray-700)', fontWeight: 600 }}>
                     {offer.source === 'welovedevs' ? 'WeLoveDevs' : 'CSV'}
                 </span>
             </div>
@@ -46,8 +46,8 @@ export function OfferCard({ offer, onToggleSave }: OfferCardProps) {
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8, marginTop: 15 }}>
                 <div className="company-logo">{logoText}</div>
                 <div>
-                    <div style={{ fontSize: 13, fontWeight: 600, color: '#555' }}>{offer.company}</div>
-                    <div style={{ fontSize: 12, color: '#888', marginTop: 1 }}>{offer.location}</div>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--gray-700)' }}>{offer.company}</div>
+                    <div style={{ fontSize: 12, color: 'var(--gray-500)', marginTop: 1 }}>{offer.location}</div>
                 </div>
             </div>
 
@@ -56,7 +56,7 @@ export function OfferCard({ offer, onToggleSave }: OfferCardProps) {
                 style={{
                     fontSize: 16,
                     fontWeight: 700,
-                    color: '#000',
+                    color: 'var(--black)',
                     marginBottom: 4,
                     paddingRight: 50,
                 }}
@@ -65,13 +65,13 @@ export function OfferCard({ offer, onToggleSave }: OfferCardProps) {
             </div>
 
             {/* Salary */}
-            <div style={{ fontSize: 12, color: '#00b894', fontWeight: 600, marginBottom: 8 }}>{formatSalary()}</div>
+            <div style={{ fontSize: 12, color: 'var(--green-text)', fontWeight: 600, marginBottom: 8 }}>{formatSalary()}</div>
 
             {/* Description preview */}
             <div
                 style={{
                     fontSize: 13,
-                    color: '#777',
+                    color: 'var(--gray-500)',
                     marginBottom: 10,
                     overflow: 'hidden',
                     display: '-webkit-box',

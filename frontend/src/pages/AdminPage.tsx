@@ -147,7 +147,7 @@ export function AdminPage() {
                     <div className="admin-table">
                         <div className="admin-table-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                             <span>Offres d&apos;emploi</span>
-                            <label className="btn-small" style={{ cursor: 'pointer', background: '#00b894', color: '#fff' }}>
+                            <label className="btn-small" style={{ cursor: 'pointer', background: 'var(--green-bg)', color: 'var(--green-text)' }}>
                                 {importing ? 'Import...' : 'Importer CSV'}
                                 <input type="file" accept=".csv" onChange={handleImportCSV} style={{ display: 'none' }} disabled={importing} />
                             </label>
@@ -162,7 +162,7 @@ export function AdminPage() {
                                     <div key={o.id} className="admin-row">
                                         <div className="admin-row-label">
                                             <strong>{o.company}</strong> — {o.title}
-                                            <div style={{ fontSize: '10px', color: '#888' }}>Source: {o.source}</div>
+                                            <div style={{ fontSize: '10px', color: 'var(--gray-500)' }}>Source: {o.source}</div>
                                         </div>
                                         <button className="btn-small" style={{ background: 'var(--red-bg)', color: 'var(--red-text)' }} onClick={() => deleteOffer(o.id)}>
                                             Supprimer
@@ -170,12 +170,12 @@ export function AdminPage() {
                                     </div>
                                 ))}
                                 {totalOfferPages > 1 && (
-                                    <div className="pagination-row" style={{ padding: '16px', display: 'flex', justifyContent: 'center', gap: '8px', borderTop: '1px solid #eee' }}>
+                                    <div className="pagination-row" style={{ padding: '16px', display: 'flex', justifyContent: 'center', gap: '8px', borderTop: '1px solid var(--gray-200)' }}>
                                         <button
                                             className="btn-small"
                                             disabled={offerPage === 1}
                                             onClick={() => setOfferPage((p) => p - 1)}
-                                            style={{ background: offerPage === 1 ? '#ccc' : 'var(--black)' }}
+                                            style={{ background: offerPage === 1 ? 'var(--gray-300)' : 'var(--black)' }}
                                         >
                                             Précédent
                                         </button>
@@ -186,7 +186,7 @@ export function AdminPage() {
                                             className="btn-small"
                                             disabled={offerPage === totalOfferPages}
                                             onClick={() => setOfferPage((p) => p + 1)}
-                                            style={{ background: offerPage === totalOfferPages ? '#ccc' : 'var(--black)' }}
+                                            style={{ background: offerPage === totalOfferPages ? 'var(--gray-300)' : 'var(--black)' }}
                                         >
                                             Suivant
                                         </button>
@@ -205,7 +205,7 @@ export function AdminPage() {
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                                     <div className="admin-row-label">
                                         {u.firstName} {u.lastName}
-                                        <div style={{ fontSize: '10px', color: '#888' }}>{u.email}</div>
+                                        <div style={{ fontSize: '10px', color: 'var(--gray-500)' }}>{u.email}</div>
                                     </div>
                                     <span className={`role-badge ${u.role === 'admin' ? 'role-admin' : 'role-user'}`}>{u.role.toUpperCase()}</span>
                                 </div>

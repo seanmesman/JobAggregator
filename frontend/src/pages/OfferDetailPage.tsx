@@ -87,11 +87,11 @@ export function OfferDetailPage() {
             {/* Back + title row */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0 20px' }}>
                 <button className="back-btn" onClick={() => navigate(-1)}>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#000" strokeWidth="2.5" strokeLinecap="round">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--black)" strokeWidth="2.5" strokeLinecap="round">
                         <path d="M15 18l-6-6 6-6" />
                     </svg>
                 </button>
-                <div style={{ fontSize: 18, fontWeight: 700, color: '#000' }}>Détail de l&apos;offre</div>
+                <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--black)' }}>Détail de l&apos;offre</div>
                 <div style={{ flex: 1 }} />
             </div>
 
@@ -100,31 +100,31 @@ export function OfferDetailPage() {
                 {/* Main content */}
                 <div className="detail-main">
                     {/* Company header */}
-                    <div style={{ padding: '24px 24px 20px', display: 'flex', gap: 16, alignItems: 'flex-start', borderBottom: '1px solid #f0f0f0' }}>
+                    <div style={{ padding: '24px 24px 20px', display: 'flex', gap: 16, alignItems: 'flex-start', borderBottom: '1px solid var(--gray-200)' }}>
                         <div className="company-logo" style={{ width: 56, height: 56, borderRadius: 16, fontSize: 18, flexShrink: 0 }}>
                             {offer.company.slice(0, 2).toUpperCase()}
                         </div>
                         <div style={{ flex: 1 }}>
-                            <div style={{ fontSize: 22, fontWeight: 800, color: '#000', letterSpacing: -0.5 }}>{offer.title}</div>
-                            <div style={{ fontSize: 15, color: '#555', fontWeight: 600, marginTop: 3 }}>{offer.company}</div>
-                            <div style={{ fontSize: 13, color: '#888', marginTop: 3 }}>
+                            <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--black)', letterSpacing: -0.5 }}>{offer.title}</div>
+                            <div style={{ fontSize: 15, color: 'var(--gray-700)', fontWeight: 600, marginTop: 3 }}>{offer.company}</div>
+                            <div style={{ fontSize: 13, color: 'var(--gray-500)', marginTop: 3 }}>
                                 {offer.location} · {offer.contract_type}
                             </div>
-                            <div style={{ fontSize: 11, color: '#aaa', marginTop: 5 }}>Source: {offer.source}</div>
+                            <div style={{ fontSize: 11, color: 'var(--gray-500)', marginTop: 5 }}>Source: {offer.source}</div>
                         </div>
                         {offer.score !== undefined && <ScoreBadge score={offer.score} size="lg" />}
                     </div>
 
                     {/* Description */}
-                    <div style={{ padding: '20px 24px', borderBottom: '1px solid #f0f0f0' }}>
-                        <div style={{ fontSize: 14, fontWeight: 700, color: '#000', marginBottom: 10 }}>Description</div>
-                        <p style={{ fontSize: 14, color: '#555', lineHeight: 1.8, whiteSpace: 'pre-line' }}>{offer.description}</p>
+                    <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--gray-200)' }}>
+                        <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--black)', marginBottom: 10 }}>Description</div>
+                        <p style={{ fontSize: 14, color: 'var(--gray-700)', lineHeight: 1.8, whiteSpace: 'pre-line' }}>{offer.description}</p>
                     </div>
 
                     {/* Skills */}
                     {offer.skills && offer.skills.length > 0 && (
                         <div style={{ padding: '20px 24px' }}>
-                            <div style={{ fontSize: 14, fontWeight: 700, color: '#000', marginBottom: 12 }}>Compétences requises</div>
+                            <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--black)', marginBottom: 12 }}>Compétences requises</div>
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                                 {offer.skills.map((s) => (
                                     <span key={s} className="skill-chip">
@@ -141,23 +141,23 @@ export function OfferDetailPage() {
                     {offer.score !== undefined && (
                         <div style={{ marginBottom: 20, textAlign: 'center' }}>
                             <ScoreBadge score={offer.score} size="lg" />
-                            <div style={{ fontSize: 12, color: '#888', marginTop: 8 }}>Compatibilité avec votre profil</div>
+                            <div style={{ fontSize: 12, color: 'var(--gray-500)', marginTop: 8 }}>Compatibilité avec votre profil</div>
                         </div>
                     )}
 
                     <div style={{ marginBottom: 20 }}>
-                        <div style={{ fontSize: 13, color: '#888', marginBottom: 4 }}>Salaire</div>
-                        <div style={{ fontSize: 20, fontWeight: 800, color: '#000' }}>{formatSalary()}</div>
+                        <div style={{ fontSize: 13, color: 'var(--gray-500)', marginBottom: 4 }}>Salaire</div>
+                        <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--black)' }}>{formatSalary()}</div>
                     </div>
 
                     <div style={{ marginBottom: 16 }}>
-                        <div style={{ fontSize: 13, color: '#888', marginBottom: 4 }}>Contrat</div>
+                        <div style={{ fontSize: 13, color: 'var(--gray-500)', marginBottom: 4 }}>Contrat</div>
                         <span className="tag tag-contract">{offer.contract_type}</span>
                     </div>
 
                     <div style={{ marginBottom: 24 }}>
-                        <div style={{ fontSize: 13, color: '#888', marginBottom: 4 }}>Localisation</div>
-                        <div style={{ fontSize: 14, fontWeight: 600, color: '#000' }}>{offer.location}</div>
+                        <div style={{ fontSize: 13, color: 'var(--gray-500)', marginBottom: 4 }}>Localisation</div>
+                        <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--black)' }}>{offer.location}</div>
                     </div>
 
                     <div style={{ marginTop: 12 }}>
