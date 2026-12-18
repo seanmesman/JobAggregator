@@ -4,7 +4,7 @@
 
 A tech job board for developers: it collects offers automatically and ranks them by how well each one matches the user's profile, using sentence embeddings.
 
-![Capture](docs/screenshot.png)
+![Login page](docs/screenshot-login.png)
 
 ## Features
 
